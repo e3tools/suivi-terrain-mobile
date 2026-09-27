@@ -35,10 +35,13 @@ export default function CameraScreen() {
   async function capture() {
     setBusy(true);
     try {
-      // EXIF is kept so the server can cross-check the photo's position (BR-11).
-      const photo = await camera.current?.takePictureAsync({ quality: 0.7, exif: true });
+      // Lower capture quality keeps memory down on 2 GB phones; compression follows.
+      // EXIF is not requested: re-encoding strips it anyway, so the server's EXIF
+      // cross-check (BR-11) only applies to photos that still carry it.
+      const photo = await camera.current?.takePictureAsync({ quality: 0.5, exif: false });
       if (!photo) throw new Error('no photo');
-      setCapturedPhoto(await compressPhoto(photo.uri));
+      const compressed = await compressPhoto(photo.uri, photo.width, photo.height);
+      setCapturedPhoto(compressed.uri);
       router.back();
     } catch {
       setFailed(true);

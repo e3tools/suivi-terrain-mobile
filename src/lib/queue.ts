@@ -212,8 +212,22 @@ export function flush(): Promise<void> {
 }
 
 /** What is waiting to be sent, for the sync details dialog. */
-export function pendingOps(): { kind: Op['kind']; createdAt: string; lastError?: string }[] {
-  return state.ops.map(({ kind, createdAt, lastError }) => ({ kind, createdAt, lastError }));
+export function pendingOps(): { kind: Op['kind']; createdAt: string; lastError?: string; bytes?: number }[] {
+  return state.ops.map((op) => ({
+    kind: op.kind,
+    createdAt: op.createdAt,
+    lastError: op.lastError,
+    bytes: op.kind === 'photo' ? fileSize(op.uri) : undefined,
+  }));
+}
+
+function fileSize(uri: string): number | undefined {
+  if (Platform.OS === 'web') return undefined;
+  try {
+    return new File(uri).size;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function clearQueue() {

@@ -1,22 +1,31 @@
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
-const TARGET_BYTES = 300 * 1024;
+/** Small enough to upload in a few seconds on rural 3G; the spec's ceiling is 300 KB. */
+const TARGET_BYTES = 200 * 1024;
+const LONG_SIDE_PX = 1280;
+const MIN_LONG_SIDE_PX = 640;
 
-/** Compress a camera capture to under 300 KB before upload (architecture NFR). */
-export async function compressPhoto(uri: string): Promise<string> {
-  let width = 1280;
-  let quality = 0.6;
-  let result = uri;
-  for (let attempt = 0; attempt < 5; attempt++) {
+export type CompressedPhoto = { uri: string; bytes: number };
+
+/**
+ * Shrink a camera capture before it is stored or uploaded: the long side is capped
+ * (portrait or landscape), then JPEG quality and size step down until it fits.
+ */
+export async function compressPhoto(uri: string, width: number, height: number): Promise<CompressedPhoto> {
+  const portrait = height > width;
+  let longSide = Math.min(LONG_SIDE_PX, Math.max(width, height) || LONG_SIDE_PX);
+  let quality = 0.55;
+  let result: CompressedPhoto = { uri, bytes: Number.POSITIVE_INFINITY };
+  for (let attempt = 0; attempt < 6; attempt++) {
     const context = ImageManipulator.manipulate(uri);
-    context.resize({ width, height: null });
+    context.resize(portrait ? { width: null, height: longSide } : { width: longSide, height: null });
     const rendered = await context.renderAsync();
     const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: quality });
-    result = saved.uri;
-    if (new File(result).size <= TARGET_BYTES) break;
-    width = Math.round(width * 0.8);
-    quality = Math.max(0.3, quality - 0.1);
+    result = { uri: saved.uri, bytes: new File(saved.uri).size };
+    if (result.bytes <= TARGET_BYTES) break;
+    longSide = Math.max(MIN_LONG_SIDE_PX, Math.round(longSide * 0.85));
+    quality = Math.max(0.3, quality - 0.08);
   }
   return result;
 }

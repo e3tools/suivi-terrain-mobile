@@ -25,7 +25,7 @@ on a phone. RdP and admin accounts are pointed to the web dashboard.
 | Quota tracker (specialists): fortnight / monthly mission, least-recently-visited ranking | `src/components/home/specialist-home.tsx` |
 | Where are you? — nearby worksites, rotation notice, "not listed" | `src/app/(app)/nearby.tsx` |
 | Arrival — location card (distance computed by the server), map with the check-in zone, in-app photo | `src/app/(app)/arrival.tsx`, `src/components/worksite-map.tsx` |
-| In-app camera (no gallery anywhere), compression to < 300 KB | `src/app/(app)/camera.tsx`, `src/lib/photo.ts` |
+| In-app camera (no gallery anywhere); long side capped at 1280 px, ~200 KB target | `src/app/(app)/camera.tsx`, `src/lib/photo.ts` |
 | On site — timer + three-field status form | `src/app/(app)/on-site.tsx` |
 | Departure — summary, departure fix, next nearest site | `src/app/(app)/departure.tsx` |
 | Exception — "This visit is not counted as missed", reason | `src/app/(app)/exception.tsx` |
@@ -66,3 +66,9 @@ profile and App Store Connect app; later builds reuse them.
 
 `react-native-maps`: Apple Maps on iOS needs no key. **Android needs a Google Maps API key** before
 an Android build (add the `react-native-maps` config plugin with `androidGoogleMapsApiKey`).
+
+## Photo EXIF
+
+Photos are re-encoded on the phone to keep uploads small, which strips EXIF. The server's EXIF
+position cross-check (BR-11) therefore does not fire for app photos; the check-in position and the
+capture token remain the evidence. Keeping GPS EXIF would need a native re-encoder that preserves it.

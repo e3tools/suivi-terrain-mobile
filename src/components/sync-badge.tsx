@@ -6,7 +6,8 @@ import { flush, pendingOps, usePendingCount } from '@/lib/queue';
 
 function showDetails() {
   const lines = pendingOps().map((op) => {
-    const what = `${t(`sync.kinds.${op.kind}`)} · ${formatTime(op.createdAt)}`;
+    const size = op.bytes != null ? ` · ${Math.round(op.bytes / 1024)} KB` : '';
+    const what = `${t(`sync.kinds.${op.kind}`)} · ${formatTime(op.createdAt)}${size}`;
     return op.lastError ? `${what}\n${t('sync.lastError')}: ${op.lastError}` : what;
   });
   Alert.alert(t('sync.detailsTitle'), lines.join('\n\n'), [
