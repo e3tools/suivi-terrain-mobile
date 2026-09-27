@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
+import { LanguagePicker } from '@/components/language-picker';
 import { SyncBadge } from '@/components/sync-badge';
 import { Txt } from '@/components/ui';
 import { t } from '@/i18n';
@@ -19,7 +20,7 @@ function initials(name: string) {
 
 export function ProfileHeader({ user }: { user: User }) {
   const { signOut } = useAuth();
-  const area = user.commune ? `Commune de ${user.commune}` : user.region ?? '';
+  const area = user.commune ?? user.region ?? '';
   const dark = user.role === 'regional_specialist' || user.role === 'national_specialist';
   return (
     <View style={styles.header}>
@@ -33,8 +34,9 @@ export function ProfileHeader({ user }: { user: User }) {
         <Txt variant="small" numberOfLines={1}>
           {[t(`roles.${user.role}`), area].filter(Boolean).join(' · ')}
         </Txt>
-        <View style={{ marginTop: space.xs }}>
+        <View style={{ marginTop: space.xs, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm }}>
           <SyncBadge />
+          <LanguagePicker signedIn />
         </View>
       </View>
       <Pressable

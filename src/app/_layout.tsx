@@ -1,9 +1,10 @@
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { loadLocale, useLocale } from '@/i18n';
 import { flush } from '@/lib/queue';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { colors } from '@/theme/tokens';
@@ -18,6 +19,13 @@ const theme = {
 const RETRY_INTERVAL_MS = 30_000;
 
 export default function RootLayout() {
+  const [localeReady, setLocaleReady] = useState(false);
+  const locale = useLocale();
+
+  useEffect(() => {
+    loadLocale().finally(() => setLocaleReady(true));
+  }, []);
+
   useEffect(() => {
     // Retry queued submissions when the app returns to the foreground and periodically
     // while it is open. Nothing runs in the background.
@@ -33,11 +41,13 @@ export default function RootLayout() {
     };
   }, []);
 
+  if (!localeReady) return null;
   return (
     <ThemeProvider value={theme}>
       <StatusBar style="dark" />
       <AuthProvider>
-        <RootNavigator />
+        {/* Keyed on the language so every screen re-renders its strings when it changes. */}
+        <RootNavigator key={locale} />
       </AuthProvider>
     </ThemeProvider>
   );

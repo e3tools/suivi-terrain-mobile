@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { setLocale, t } from '@/i18n';
+import { setProfileLocale, t } from '@/i18n';
 import { api, ApiError, hasSession, type User } from '@/lib/api';
 import { setCurrentVisit } from '@/lib/current-visit';
 import { clearQueue, flush, loadQueue, pendingCount } from '@/lib/queue';
@@ -26,7 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   const storeUser = useCallback(async (next: User) => {
-    setLocale(next.preferred_language);
+    setProfileLocale(next.preferred_language);
     setUser(next);
     await storage.setItem(USER_KEY, JSON.stringify(next));
   }, []);
@@ -71,7 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const cached = await storage.getItem(USER_KEY);
       if (cached) {
         const parsed: User = JSON.parse(cached);
-        setLocale(parsed.preferred_language);
+        setProfileLocale(parsed.preferred_language);
         setUser(parsed);
       }
       setStatus('signedIn');

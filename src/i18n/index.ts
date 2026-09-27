@@ -1,17 +1,68 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+
 import { en } from './en';
+import { es } from './es';
 import { fr, type Dictionary } from './fr';
 
-const dictionaries: Record<string, Dictionary> = { fr, en };
-let current: Dictionary = fr;
-let currentLocale = 'fr';
+export const LOCALES = ['fr', 'en', 'es'] as const;
+export type Locale = (typeof LOCALES)[number];
 
-export function setLocale(locale: string | null | undefined) {
-  currentLocale = locale && dictionaries[locale] ? locale : 'fr';
-  current = dictionaries[currentLocale];
+const dictionaries: Record<Locale, Dictionary> = { fr, en, es };
+const INTL: Record<Locale, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES' };
+const STORAGE_KEY = 'locale.v1';
+
+let currentLocale: Locale = 'fr';
+let current: Dictionary = fr;
+/** True once the person picked a language on this phone; that choice beats the profile's. */
+let chosenOnDevice = false;
+const listeners = new Set<() => void>();
+
+function isLocale(value: unknown): value is Locale {
+  return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 }
 
-export function getLocale() {
+function apply(locale: Locale) {
+  currentLocale = locale;
+  current = dictionaries[locale];
+  listeners.forEach((listener) => listener());
+}
+
+/** Restore the language chosen on this phone, else the phone's own language, else French. */
+export async function loadLocale() {
+  const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
+  if (isLocale(stored)) {
+    chosenOnDevice = true;
+    apply(stored);
+    return;
+  }
+  const device = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2);
+  apply(isLocale(device) ? device : 'fr');
+}
+
+/** The profile's language applies only until the person picks one on this phone. */
+export function setProfileLocale(locale: string | null | undefined) {
+  if (!chosenOnDevice && isLocale(locale)) apply(locale);
+}
+
+export async function chooseLocale(locale: Locale) {
+  chosenOnDevice = true;
+  apply(locale);
+  await AsyncStorage.setItem(STORAGE_KEY, locale).catch(() => undefined);
+}
+
+export function getLocale(): Locale {
   return currentLocale;
+}
+
+export function useLocale(): Locale {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    getLocale,
+  );
 }
 
 type Params = Record<string, string | number>;
@@ -32,17 +83,11 @@ export function t(path: string, params: Params = {}): string {
 }
 
 export function formatTime(iso: string | Date) {
-  return new Date(iso).toLocaleTimeString(currentLocale === 'fr' ? 'fr-FR' : 'en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return new Date(iso).toLocaleTimeString(INTL[currentLocale], { hour: '2-digit', minute: '2-digit' });
 }
 
 export function formatDate(iso: string | Date) {
-  return new Date(iso).toLocaleDateString(currentLocale === 'fr' ? 'fr-FR' : 'en-GB', {
-    day: 'numeric',
-    month: 'short',
-  });
+  return new Date(iso).toLocaleDateString(INTL[currentLocale], { day: 'numeric', month: 'short' });
 }
 
 export function formatDays(count: number) {

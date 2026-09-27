@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { LocationCard } from '@/components/location-card';
 import { PhotoCard } from '@/components/photo-card';
+import { WorksiteMap } from '@/components/worksite-map';
 import { Banner, Button, Header, Screen } from '@/components/ui';
 import { t } from '@/i18n';
 import { CheckInRejected, newLocalId, openCamera, performCheckIn, type WorksiteRef } from '@/lib/check-in';
@@ -16,7 +17,12 @@ export default function ArrivalScreen() {
     village: string;
     hasCoordinate: string;
     highRisk: string;
+    lat?: string;
+    lng?: string;
+    tolerance?: string;
   }>();
+  const site =
+    params.lat && params.lng ? { latitude: Number(params.lat), longitude: Number(params.lng) } : null;
   const worksite: WorksiteRef = {
     id: params.worksiteId,
     name: params.name,
@@ -75,6 +81,14 @@ export default function ArrivalScreen() {
       }>
       {error ? <Banner toneName="bad" icon="alert" body={error} /> : null}
       <LocationCard preview={preview} onRefresh={locate} />
+      {site ? (
+        <WorksiteMap
+          site={site}
+          name={worksite.name}
+          toleranceM={Number(params.tolerance) || preview.tolerance_m}
+          fix={preview.fix}
+        />
+      ) : null}
       <PhotoCard uri={photo} onOpenCamera={() => openCamera(localId)} />
     </Screen>
   );

@@ -10,6 +10,7 @@ import { WorksiteRow } from '@/components/home/worksite-row';
 import { Banner, Button, Card, SectionLabel, Txt } from '@/components/ui';
 import { formatDate, t } from '@/i18n';
 import { api, type Presence, type User, type Worksite } from '@/lib/api';
+import { arrivalParams } from '@/lib/check-in';
 import { useCurrentVisit } from '@/lib/current-visit';
 import { colors, radius, space } from '@/theme/tokens';
 
@@ -55,13 +56,7 @@ export function FacilitatorHome({ user }: { user: User }) {
   const startVisit = (worksite: Worksite) =>
     router.push({
       pathname: '/arrival',
-      params: {
-        worksiteId: worksite.id,
-        name: worksite.name,
-        village: worksite.village.name,
-        hasCoordinate: worksite.has_coordinate ? '1' : '0',
-        highRisk: worksite.is_high_risk ? '1' : '0',
-      },
+      params: arrivalParams(worksite),
     });
 
   return (

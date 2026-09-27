@@ -76,3 +76,26 @@ export async function performCheckIn({
   });
   return visit;
 }
+
+/** Route params for the arrival screen. Every screen that starts a visit goes through here. */
+export function arrivalParams(worksite: {
+  id: string;
+  name: string;
+  village: { name: string };
+  has_coordinate: boolean;
+  is_high_risk: boolean;
+  latitude: number | null;
+  longitude: number | null;
+  tolerance_m: number;
+}) {
+  return {
+    worksiteId: worksite.id,
+    name: worksite.name,
+    village: worksite.village.name,
+    hasCoordinate: worksite.has_coordinate ? '1' : '0',
+    highRisk: worksite.is_high_risk ? '1' : '0',
+    lat: worksite.latitude != null ? String(worksite.latitude) : '',
+    lng: worksite.longitude != null ? String(worksite.longitude) : '',
+    tolerance: String(worksite.tolerance_m),
+  };
+}

@@ -19,6 +19,12 @@ export const en: Dictionary = {
     networkError: 'Cannot reach the server. Check your connection.',
     unknownError: 'Something went wrong. Try again.',
   },
+  language: {
+    label: 'Language',
+    fr: 'Français',
+    en: 'English',
+    es: 'Español',
+  },
   roles: {
     ft: 'FT',
     fc: 'FC',
@@ -126,6 +132,12 @@ export const en: Dictionary = {
     noFix: 'I cannot get a location fix',
     refreshLocation: 'Refresh location',
     permissionDenied: 'Location access is denied. You can still continue via “I cannot get a location fix”.',
+  },
+  map: {
+    legend: 'The green circle is the check-in zone ({{radius}} m around the worksite). The blue dot is your live position: step inside the circle before confirming.',
+    zone: 'Check-in zone: {{radius}} m',
+    directions: 'Directions to the worksite',
+    accessibility: 'Map of worksite {{name}} and your position',
   },
   camera: {
     permissionTitle: 'Camera access',

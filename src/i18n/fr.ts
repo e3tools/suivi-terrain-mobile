@@ -1,4 +1,4 @@
-/** French is the shipping language (CLAUDE.md). Every user-facing string lives here. */
+/** French is the default language (CLAUDE.md). Every user-facing string lives here; en.ts and es.ts mirror it. */
 export const fr = {
   common: {
     appName: 'Suivi Terrain',
@@ -16,6 +16,12 @@ export const fr = {
     never: 'Jamais visité',
     networkError: 'Impossible de joindre le serveur. Vérifiez la connexion.',
     unknownError: 'Une erreur est survenue. Réessayez.',
+  },
+  language: {
+    label: 'Langue',
+    fr: 'Français',
+    en: 'English',
+    es: 'Español',
   },
   roles: {
     ft: 'FT',
@@ -125,6 +131,12 @@ export const fr = {
     noFix: 'Je n’arrive pas à obtenir ma position',
     refreshLocation: 'Actualiser la position',
     permissionDenied: 'L’accès à la position est refusé. Vous pouvez quand même continuer via « Je n’arrive pas à obtenir ma position ».',
+  },
+  map: {
+    legend: 'Le cercle vert est la zone de pointage ({{radius}} m autour du chantier). Le point bleu est votre position en direct : entrez dans le cercle avant de confirmer.',
+    zone: 'Zone de pointage : {{radius}} m',
+    directions: 'Itinéraire vers le chantier',
+    accessibility: 'Carte du chantier {{name}} et de votre position',
   },
   camera: {
     permissionTitle: 'Accès à l’appareil photo',

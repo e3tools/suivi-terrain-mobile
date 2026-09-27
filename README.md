@@ -1,7 +1,9 @@
 # Suivi Terrain — Mobile
 
 Field app for FT, FC, SC and safeguard specialists. Expo SDK 57, React Native, TypeScript,
-Expo Router. French UI through `src/i18n` (English kept for review).
+Expo Router. French, English and Spanish through `src/i18n` (`fr.ts` is the source; `en.ts` and
+`es.ts` must mirror its keys, which TypeScript enforces). The FR / EN / ES switcher on the sign-in
+screen and home header saves the choice on the phone and on the user's profile.
 
 ## Run
 
@@ -22,7 +24,7 @@ on a phone. RdP and admin accounts are pointed to the web dashboard.
 | My day (FT/FC/SC): presence vs own threshold, worksites oldest-first, banners | `src/components/home/facilitator-home.tsx` |
 | Quota tracker (specialists): fortnight / monthly mission, least-recently-visited ranking | `src/components/home/specialist-home.tsx` |
 | Where are you? — nearby worksites, rotation notice, "not listed" | `src/app/(app)/nearby.tsx` |
-| Arrival — location card (distance computed by the server) + in-app photo | `src/app/(app)/arrival.tsx` |
+| Arrival — location card (distance computed by the server), map with the check-in zone, in-app photo | `src/app/(app)/arrival.tsx`, `src/components/worksite-map.tsx` |
 | In-app camera (no gallery anywhere), compression to < 300 KB | `src/app/(app)/camera.tsx`, `src/lib/photo.ts` |
 | On site — timer + three-field status form | `src/app/(app)/on-site.tsx` |
 | Departure — summary, departure fix, next nearest site | `src/app/(app)/departure.tsx` |
@@ -36,7 +38,8 @@ on a phone. RdP and admin accounts are pointed to the web dashboard.
 - **Retry queue, not a sync engine** (`src/lib/queue.ts`): every write is queued with its
   idempotency key and sent immediately; on network failure it is kept on the phone and retried
   in order. Sign-out warns if anything is pending.
-- **Location** is read once at check-in and once at check-out, foreground only. Background
+- **Location** is read once at check-in and once at check-out, foreground only. The map on the
+  arrival and nearby screens shows the live position (blue dot) only while that screen is open. Background
   location, audio and media-library permissions are blocked in `app.json`.
 
 ## Checks
@@ -58,3 +61,8 @@ eas build -p ios --profile production --auto-submit
 
 The first run asks for your Apple Developer sign-in to create the certificate, provisioning
 profile and App Store Connect app; later builds reuse them.
+
+## Maps
+
+`react-native-maps`: Apple Maps on iOS needs no key. **Android needs a Google Maps API key** before
+an Android build (add the `react-native-maps` config plugin with `androidGoogleMapsApiKey`).

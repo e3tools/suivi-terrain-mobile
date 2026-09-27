@@ -8,6 +8,7 @@ import { Banner, Button, Card, Header, Screen, Stat, Txt } from '@/components/ui
 import { formatDuration, formatTime, t } from '@/i18n';
 import { api, ApiError, type NearbyWorksite, type Visit } from '@/lib/api';
 import { setCurrentVisit, useCurrentVisit } from '@/lib/current-visit';
+import { arrivalParams } from '@/lib/check-in';
 import { getFix, type Fix } from '@/lib/location';
 import { isVisit, submit } from '@/lib/queue';
 import { colors, space } from '@/theme/tokens';
@@ -59,13 +60,7 @@ export default function DepartureScreen() {
     } else if (then) {
       router.replace({
         pathname: '/arrival',
-        params: {
-          worksiteId: then.id,
-          name: then.name,
-          village: then.village.name,
-          hasCoordinate: then.has_coordinate ? '1' : '0',
-          highRisk: then.is_high_risk ? '1' : '0',
-        },
+        params: arrivalParams(then),
       });
     } else {
       router.dismissTo('/');

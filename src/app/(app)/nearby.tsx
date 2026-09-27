@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { PhotoCard } from '@/components/photo-card';
+import { WorksiteMap } from '@/components/worksite-map';
 import { Banner, Button, Card, Choice, Field, Header, Pill, Screen, Txt } from '@/components/ui';
 import { formatDays, t } from '@/i18n';
 import { api, programmeConfig, type NearbyWorksite, type Village } from '@/lib/api';
@@ -171,6 +172,15 @@ export default function NearbyScreen() {
               ? t('nearby.rotationHighRisk', { days: formatDays(daysAgo(site.my_recent_visit_on)) })
               : t('nearby.rotationRepeat', { days: formatDays(daysAgo(site.my_recent_visit_on)) })
           }
+        />
+      ) : null}
+
+      {site && site.latitude != null && site.longitude != null ? (
+        <WorksiteMap
+          site={{ latitude: site.latitude, longitude: site.longitude }}
+          name={site.name}
+          toleranceM={site.tolerance_m}
+          fix={fix}
         />
       ) : null}
 
