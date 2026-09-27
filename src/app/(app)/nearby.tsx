@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { PhotoCard } from '@/components/photo-card';
 import { WorksiteMap } from '@/components/worksite-map';
 import { Banner, Button, Card, Choice, Field, Header, Pill, Screen, Txt } from '@/components/ui';
-import { formatDays, t } from '@/i18n';
+import { formatDays, formatTime, t } from '@/i18n';
 import { api, programmeConfig, type NearbyWorksite, type Village } from '@/lib/api';
 import { CheckInRejected, newLocalId, openCamera, performCheckIn } from '@/lib/check-in';
 import { useCapturedPhoto } from '@/lib/current-visit';
@@ -138,7 +138,13 @@ export default function NearbyScreen() {
                 <Txt style={styles.name}>{s ? s.name : t('nearby.notListed')}</Txt>
                 <Txt variant="small">
                   {s
-                    ? [s.distance_m != null ? t('common.metres', { count: s.distance_m }) : null, s.village.name]
+                    ? [
+                        s.distance_m != null ? t('common.metres', { count: s.distance_m }) : null,
+                        s.village.name,
+                        s.my_visits_today && s.my_last_visit_at
+                          ? t('home.visitedTodayAt', { time: formatTime(s.my_last_visit_at) })
+                          : null,
+                      ]
                         .filter(Boolean)
                         .join(' · ')
                     : t('nearby.notListedHint')}

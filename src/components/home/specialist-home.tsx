@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProfileHeader } from '@/components/home/profile-header';
 import { useFocusRefresh, useVisitStatus } from '@/components/home/use-home-data';
+import { TodayCard } from '@/components/home/today-card';
 import { VisitBanners } from '@/components/home/visit-banners';
 import { WorksiteRow } from '@/components/home/worksite-row';
 import { Banner, Button, Card, Pill, SectionLabel, Txt, type Tone } from '@/components/ui';
@@ -78,7 +79,7 @@ export function SpecialistHome({ user }: { user: User }) {
   const current = useCurrentVisit();
   const [quota, setQuota] = useState<Quota | null>(null);
   const [worksites, setWorksites] = useState<Worksite[]>([]);
-  const { needingReason, refresh } = useVisitStatus();
+  const { needingReason, recent, refresh } = useVisitStatus();
 
   const load = useCallback(async () => {
     const [q, w] = await Promise.all([api.quota(), api.myWorksites(), refresh()]);
@@ -98,6 +99,7 @@ export function SpecialistHome({ user }: { user: User }) {
         {loading && !quota ? <ActivityIndicator /> : null}
         {/* Quota first, not a task list (UX flows). */}
         {quota ? <QuotaCard quota={quota} /> : null}
+        <TodayCard visits={recent} />
         <Banner toneName="primary" icon="info" body={t('specialist.unannounced')} />
 
         <SectionLabel>{t('specialist.leastRecent')}</SectionLabel>

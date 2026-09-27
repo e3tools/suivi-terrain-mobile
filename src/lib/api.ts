@@ -47,6 +47,10 @@ export type Worksite = {
   has_coordinate: boolean;
   last_verified_on: string | null;
   days_since_last_visit: number | null;
+  /** The signed-in user's own latest visit here, in any state. */
+  my_last_visit_at: string | null;
+  my_last_visit_state: VisitState | null;
+  my_visits_today: number;
 };
 
 export type NearbyWorksite = Worksite & {
@@ -84,11 +88,18 @@ export type Visit = {
   has_photo: boolean;
   auto_closed: boolean;
   status: { works_progress: WorksProgress; issue_reported: boolean; note: string | null } | null;
+  checkout: { lat: number; lng: number } | null;
   flags: { kind: string; detail: Record<string, unknown> }[];
   field_reason_code: ReasonCode | null;
+  field_reason: string | null;
   awaiting_review: boolean;
   needs_reason: boolean;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  resolution_note: string | null;
 };
+
+export type VisitPage = { count: number; limit: number; offset: number; results: Visit[] };
 
 export type Presence = {
   days_since: number;
@@ -150,6 +161,15 @@ export async function saveTokens(access: string, refresh?: string) {
 
 export async function clearTokens() {
   await Promise.all([storage.deleteItem(ACCESS_KEY), storage.deleteItem(REFRESH_KEY)]);
+}
+
+/** For images served behind auth (visit photos): the current access token. */
+export async function accessToken() {
+  return storage.getItem(ACCESS_KEY);
+}
+
+export function photoUrl(visitId: string) {
+  return `${API_BASE}/visits/${visitId}/photo/`;
 }
 
 export async function hasSession() {
@@ -254,6 +274,11 @@ export const api = {
   myWorksites: () => apiFetch<Worksite[]>('/me/worksites/'),
   myVisits: () => apiFetch<Visit[]>('/me/visits/'),
   openVisit: () => apiFetch<Visit | null>('/me/visits/open/'),
+  history: (offset = 0, worksiteId?: string, limit = 20) => {
+    const params = new URLSearchParams({ offset: String(offset), limit: String(limit) });
+    if (worksiteId) params.set('worksite', worksiteId);
+    return apiFetch<VisitPage>(`/me/visits/history/?${params}`);
+  },
   visit: (id: string) => apiFetch<Visit>(`/visits/${id}/`),
   nearby: (lat: number, lng: number, radius?: number, exclude?: string) => {
     const params = new URLSearchParams({ lat: String(lat), lng: String(lng) });

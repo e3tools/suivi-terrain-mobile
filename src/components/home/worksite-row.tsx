@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { Pill, Txt } from '@/components/ui';
-import { formatDays, t } from '@/i18n';
+import { formatDate, formatDays, formatTime, t } from '@/i18n';
 import type { Worksite } from '@/lib/api';
 import { colors, space } from '@/theme/tokens';
 
@@ -25,14 +25,35 @@ export function WorksiteRow({
   showVillageInTitle?: boolean;
 }) {
   const days = worksite.days_since_last_visit;
+  const visitedToday = worksite.my_visits_today > 0 && worksite.my_last_visit_at;
+  // A second line only when my latest visit here did not end verified (unverified,
+  // missed or still in progress); otherwise the first line already says it all.
+  const mine =
+    worksite.my_last_visit_at && worksite.my_last_visit_state !== 'verified'
+      ? t('home.myLastVisit', {
+          date: formatDate(worksite.my_last_visit_at),
+          state: t(`visitState.${worksite.my_last_visit_state ?? 'verified'}`),
+        })
+      : null;
   const when =
-    days === null ? t('common.never') : days === 0 ? t('home.visitedToday') : t('home.lastVisit', { days: formatDays(days) });
+    days === null
+      ? t('common.never')
+      : days === 0
+        ? t('home.visitedToday')
+        : `${t('home.lastVisit', { days: formatDays(days) })} (${formatDate(worksite.last_verified_on!)})`;
   const title = showVillageInTitle ? `${worksite.name}, ${worksite.village.name}` : worksite.name;
   const content = (
     <View style={styles.row}>
       {onPress ? <View style={[styles.dot, { backgroundColor: dotColor(days, threshold) }]} /> : null}
       <View style={{ flex: 1, gap: 2 }}>
         <Txt style={[styles.name, onPress && { color: colors.primary }]}>{title}</Txt>
+        {visitedToday ? (
+          <Pill
+            toneName={worksite.my_last_visit_state === 'verified' ? 'good' : 'primary'}
+            icon="check"
+            label={t('home.visitedTodayAt', { time: formatTime(worksite.my_last_visit_at!) })}
+          />
+        ) : null}
         <Txt variant="small">
           {showVillageInTitle
             ? days === null
@@ -40,8 +61,11 @@ export function WorksiteRow({
               : days === 0
                 ? t('home.visitedToday')
                 : t('specialist.lastVisitAgo', { days: formatDays(days) })
-            : `${worksite.village.name} · ${when}`}
+            : visitedToday
+              ? worksite.village.name
+              : `${worksite.village.name} · ${when}`}
         </Txt>
+        {!visitedToday && mine && !showVillageInTitle ? <Txt variant="small">{mine}</Txt> : null}
       </View>
       {worksite.is_high_risk ? <Pill toneName="bad" icon="warning" label={t('home.highRisk')} /> : null}
       {onPress && !worksite.is_high_risk ? <Icon name="chevronRight" size={18} color={colors.ink2} /> : null}

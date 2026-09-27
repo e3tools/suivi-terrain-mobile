@@ -5,7 +5,7 @@ import { LocationCard } from '@/components/location-card';
 import { PhotoCard } from '@/components/photo-card';
 import { WorksiteMap } from '@/components/worksite-map';
 import { Banner, Button, Header, Screen } from '@/components/ui';
-import { t } from '@/i18n';
+import { formatTime, t } from '@/i18n';
 import { CheckInRejected, newLocalId, openCamera, performCheckIn, type WorksiteRef } from '@/lib/check-in';
 import { useCapturedPhoto } from '@/lib/current-visit';
 import { useLocationPreview } from '@/lib/use-location-preview';
@@ -20,6 +20,8 @@ export default function ArrivalScreen() {
     lat?: string;
     lng?: string;
     tolerance?: string;
+    todayAt?: string;
+    todayState?: string;
   }>();
   const site =
     params.lat && params.lng ? { latitude: Number(params.lat), longitude: Number(params.lng) } : null;
@@ -80,6 +82,16 @@ export default function ArrivalScreen() {
         </>
       }>
       {error ? <Banner toneName="bad" icon="alert" body={error} /> : null}
+      {params.todayAt ? (
+        <Banner
+          toneName="warn"
+          icon="repeat"
+          title={t('arrival.alreadyToday', { time: formatTime(params.todayAt) })}
+          body={t('arrival.alreadyTodayBody', {
+            state: t(`visitState.${params.todayState || 'verified'}`),
+          })}
+        />
+      ) : null}
       <LocationCard preview={preview} onRefresh={locate} />
       {site ? (
         <WorksiteMap

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProfileHeader } from '@/components/home/profile-header';
 import { useFocusRefresh, useVisitStatus } from '@/components/home/use-home-data';
+import { TodayCard } from '@/components/home/today-card';
 import { VisitBanners } from '@/components/home/visit-banners';
 import { WorksiteRow } from '@/components/home/worksite-row';
 import { Banner, Button, Card, SectionLabel, Txt } from '@/components/ui';
@@ -44,7 +45,7 @@ export function FacilitatorHome({ user }: { user: User }) {
   const current = useCurrentVisit();
   const [presence, setPresence] = useState<Presence | null>(null);
   const [worksites, setWorksites] = useState<Worksite[]>([]);
-  const { needingReason, refresh } = useVisitStatus();
+  const { needingReason, recent, refresh } = useVisitStatus();
 
   const load = useCallback(async () => {
     const [p, w] = await Promise.all([api.presence(), api.myWorksites(), refresh()]);
@@ -69,6 +70,7 @@ export function FacilitatorHome({ user }: { user: User }) {
         <VisitBanners current={current} needingReason={needingReason} />
         {loading && !presence ? <ActivityIndicator /> : null}
         {presence ? <PresenceCard presence={presence} role={user.role} /> : null}
+        <TodayCard visits={recent} />
 
         <SectionLabel right={t('home.oldestFirst')}>{t('home.myWorksites')}</SectionLabel>
         <View style={styles.list}>

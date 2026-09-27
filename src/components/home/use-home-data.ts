@@ -8,10 +8,12 @@ import { flush, linkVisit } from '@/lib/queue';
 /** Visits needing a reason, and resuming a visit that the server knows is still open. */
 export function useVisitStatus() {
   const [needingReason, setNeedingReason] = useState<Visit[]>([]);
+  const [recent, setRecent] = useState<Visit[]>([]);
 
   const refresh = useCallback(async () => {
     await flush().catch(() => undefined);
     const [visits, open, local] = await Promise.all([api.myVisits(), api.openVisit(), loadCurrentVisit()]);
+    setRecent(visits);
     setNeedingReason(visits.filter((v) => v.needs_reason && !(open && v.id === open.id)));
     if (open && !local) {
       await linkVisit(open.id, open.id);
@@ -39,7 +41,7 @@ export function useVisitStatus() {
     }
   }, []);
 
-  return { needingReason, refresh };
+  return { needingReason, recent, refresh };
 }
 
 export function useFocusRefresh(load: () => Promise<void>) {

@@ -87,6 +87,9 @@ export function arrivalParams(worksite: {
   latitude: number | null;
   longitude: number | null;
   tolerance_m: number;
+  my_visits_today?: number;
+  my_last_visit_at?: string | null;
+  my_last_visit_state?: string | null;
 }) {
   return {
     worksiteId: worksite.id,
@@ -97,5 +100,7 @@ export function arrivalParams(worksite: {
     lat: worksite.latitude != null ? String(worksite.latitude) : '',
     lng: worksite.longitude != null ? String(worksite.longitude) : '',
     tolerance: String(worksite.tolerance_m),
+    todayAt: worksite.my_visits_today && worksite.my_last_visit_at ? worksite.my_last_visit_at : '',
+    todayState: worksite.my_visits_today ? (worksite.my_last_visit_state ?? '') : '',
   };
 }
