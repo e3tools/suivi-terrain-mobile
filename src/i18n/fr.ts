@@ -156,7 +156,7 @@ export const fr = {
     status: 'État du chantier',
     progress: 'Avancement des travaux',
     progressOptions: { on_schedule: 'Dans les délais', minor_delay: 'Léger retard', stopped: 'Arrêté' },
-    grievance: 'Plainte reçue depuis la dernière visite ?',
+    issue: 'Un problème sur le chantier depuis la dernière visite ?',
     no: 'Non',
     yes: 'Oui',
     note: 'Note',

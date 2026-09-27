@@ -162,7 +162,7 @@ export const es: Dictionary = {
     status: 'Estado de la obra',
     progress: 'Avance de los trabajos',
     progressOptions: { on_schedule: 'Dentro de plazo', minor_delay: 'Retraso leve', stopped: 'Parada' },
-    grievance: '¿Se ha recibido alguna queja desde la última visita?',
+    issue: '¿Algún problema en la obra desde la última visita?',
     no: 'No',
     yes: 'Sí',
     note: 'Nota',

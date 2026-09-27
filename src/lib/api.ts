@@ -83,7 +83,7 @@ export type Visit = {
   is_mock_location: boolean;
   has_photo: boolean;
   auto_closed: boolean;
-  status: { works_progress: WorksProgress; grievance_raised: boolean; note: string | null } | null;
+  status: { works_progress: WorksProgress; issue_reported: boolean; note: string | null } | null;
   flags: { kind: string; detail: Record<string, unknown> }[];
   field_reason_code: ReasonCode | null;
   awaiting_review: boolean;
@@ -282,7 +282,7 @@ export const api = {
     );
   },
   checkIn: (payload: CheckInPayload) => post<Visit>('/visits/check-in/', payload),
-  submitStatus: (visitId: string, body: { works_progress: WorksProgress; grievance_raised: boolean; note?: string }) =>
+  submitStatus: (visitId: string, body: { works_progress: WorksProgress; issue_reported: boolean; note?: string }) =>
     post(`/visits/${visitId}/status/`, body),
   checkOut: (
     visitId: string,

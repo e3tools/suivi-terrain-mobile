@@ -157,7 +157,7 @@ export const en: Dictionary = {
     status: 'Worksite status',
     progress: 'Works progress',
     progressOptions: { on_schedule: 'On schedule', minor_delay: 'Minor delay', stopped: 'Stopped' },
-    grievance: 'Grievance raised since last visit?',
+    issue: 'Any problem at the worksite since the last visit?',
     no: 'No',
     yes: 'Yes',
     note: 'Note',

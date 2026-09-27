@@ -22,7 +22,7 @@ export type Op = Base &
   (
     | { kind: 'check_in'; payload: Omit<CheckInPayload, 'capture_token'> & { capture_token?: string } }
     | { kind: 'photo'; uri: string }
-    | { kind: 'status'; body: { works_progress: WorksProgress; grievance_raised: boolean; note?: string } }
+    | { kind: 'status'; body: { works_progress: WorksProgress; issue_reported: boolean; note?: string } }
     | {
         kind: 'check_out';
         body: { lat: number | null; lng: number | null; accuracy_m: number | null; idempotency_key: string };

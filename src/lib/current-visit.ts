@@ -15,7 +15,7 @@ export type CurrentVisit = {
   state?: Visit['state'];
   unverifiedReason?: UnverifiedReason | null;
   queued: boolean;
-  status?: { works_progress: WorksProgress; grievance_raised: boolean; note?: string };
+  status?: { works_progress: WorksProgress; issue_reported: boolean; note?: string };
 };
 
 let current: CurrentVisit | null = null;

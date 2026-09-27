@@ -24,7 +24,7 @@ export default function OnSiteScreen() {
   const visit = useCurrentVisit();
   const elapsed = useElapsed(visit?.serverArrivedAt ?? visit?.arrivedAt);
   const [progress, setProgress] = useState<WorksProgress>(visit?.status?.works_progress ?? 'on_schedule');
-  const [grievance, setGrievance] = useState<'no' | 'yes'>(visit?.status?.grievance_raised ? 'yes' : 'no');
+  const [issue, setIssue] = useState<'no' | 'yes'>(visit?.status?.issue_reported ? 'yes' : 'no');
   const [note, setNote] = useState(visit?.status?.note ?? '');
   const [submitting, setSubmitting] = useState(false);
 
@@ -41,7 +41,7 @@ export default function OnSiteScreen() {
 
   async function submitStatus() {
     setSubmitting(true);
-    const status = { works_progress: progress, grievance_raised: grievance === 'yes', note: note.trim() || undefined };
+    const status = { works_progress: progress, issue_reported: issue === 'yes', note: note.trim() || undefined };
     // Submitted in the same session as the check-in (Story 2.5).
     await submit({ kind: 'status', localId: visit!.localId, body: status });
     await updateCurrentVisit({ status });
@@ -97,15 +97,15 @@ export default function OnSiteScreen() {
         value={progress}
         onChange={setProgress}
       />
-      <Txt style={styles.label}>{t('onSite.grievance')}</Txt>
+      <Txt style={styles.label}>{t('onSite.issue')}</Txt>
       <Choice
         columns
         options={[
           { value: 'no', label: t('onSite.no') },
           { value: 'yes', label: t('onSite.yes') },
         ]}
-        value={grievance}
-        onChange={setGrievance}
+        value={issue}
+        onChange={setIssue}
       />
       <Field label={t('onSite.note')} hint={t('common.optional')} multiline value={note} onChangeText={setNote} />
       <Banner toneName="warn" icon="clock" body={t('onSite.autoCloseNotice')} />
