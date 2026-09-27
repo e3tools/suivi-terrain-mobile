@@ -16,7 +16,7 @@ import { api, ApiError, NetworkError, type CheckInPayload, type ReasonCode, type
 
 const STORAGE_KEY = 'queue.v1';
 
-type Base = { id: string; localId: string; createdAt: string };
+type Base = { id: string; localId: string; createdAt: string; lastError?: string };
 
 export type Op = Base &
   (
@@ -161,32 +161,59 @@ async function send(op: Op): Promise<unknown | 'wait'> {
   }
 }
 
-/** Send queued operations in order. Stops at the first network failure. */
+function describe(error: unknown): string {
+  if (error instanceof ApiError) return `HTTP ${error.status}${error.code ? ` (${error.code})` : ''}`;
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Send queued operations in order, per visit.
+ *
+ * A photo never holds up anything else: the server attaches it whenever it arrives,
+ * so status and check-out go through even while a photo keeps failing. For the other
+ * kinds, order within a visit is kept (check-in before status before check-out), and
+ * a network failure stops the run because the network is probably down.
+ */
 export function flush(): Promise<void> {
   flushing ??= (async () => {
     await loadQueue();
-    while (state.ops.length) {
-      const op = state.ops[0];
+    const blocked = new Set<string>();
+    for (const op of [...state.ops]) {
+      if (op.kind !== 'photo' && blocked.has(op.localId)) continue;
       let outcome: unknown;
       try {
         outcome = await send(op);
       } catch (error) {
-        if (error instanceof NetworkError) break;
-        if (error instanceof ApiError && error.status === 401) break; // session problem; keep for later
+        const retryable =
+          error instanceof NetworkError || (error instanceof ApiError && error.status === 401);
+        if (retryable) {
+          op.lastError = describe(error);
+          await persist();
+          if (op.kind === 'photo') continue;
+          break;
+        }
         // A 4xx the server will never accept (e.g. an already-closed visit). Retrying cannot help.
         console.warn('Dropping queued operation', op.kind, error);
         if (op.kind === 'photo') dropPhoto(op.uri);
         outcome = error;
       }
-      if (outcome === 'wait') break;
+      if (outcome === 'wait') {
+        if (op.kind !== 'photo') blocked.add(op.localId);
+        continue;
+      }
       results.set(op.id, outcome);
-      state.ops.shift();
+      state.ops = state.ops.filter((o) => o.id !== op.id);
       await persist();
     }
   })().finally(() => {
     flushing = null;
   });
   return flushing;
+}
+
+/** What is waiting to be sent, for the sync details dialog. */
+export function pendingOps(): { kind: Op['kind']; createdAt: string; lastError?: string }[] {
+  return state.ops.map(({ kind, createdAt, lastError }) => ({ kind, createdAt, lastError }));
 }
 
 export async function clearQueue() {

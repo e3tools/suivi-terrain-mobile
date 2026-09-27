@@ -1,3 +1,7 @@
+import { fetch as expoFetch } from 'expo/fetch';
+import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
+
 import { API_BASE } from '@/lib/config';
 import * as storage from '@/lib/secure-storage';
 
@@ -152,7 +156,14 @@ export async function hasSession() {
   return (await storage.getItem(REFRESH_KEY)) !== null;
 }
 
-async function request<T>(path: string, init: RequestInit = {}, token?: string | null): Promise<T> {
+type FetchImpl = (url: string, init: RequestInit) => Promise<Response>;
+
+async function request<T>(
+  path: string,
+  init: RequestInit = {},
+  token?: string | null,
+  fetchImpl: FetchImpl = fetch,
+): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set('Accept', 'application/json');
   if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
@@ -160,9 +171,10 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string |
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, { ...init, headers });
-  } catch {
-    throw new NetworkError('network');
+    response = await fetchImpl(`${API_BASE}${path}`, { ...init, headers });
+  } catch (error) {
+    // Keep the platform's reason: it is shown in the sync details to diagnose field problems.
+    throw new NetworkError(error instanceof Error ? error.message : 'network');
   }
   const body = response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) throw new ApiError(response.status, body);
@@ -188,16 +200,16 @@ async function refreshAccessToken(): Promise<string | null> {
 }
 
 /** Authenticated request; refreshes the access token once on 401. */
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function apiFetch<T>(path: string, init: RequestInit = {}, fetchImpl?: FetchImpl): Promise<T> {
   const access = await storage.getItem(ACCESS_KEY);
   try {
-    return await request<T>(path, init, access);
+    return await request<T>(path, init, access, fetchImpl);
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401) throw error;
     refreshing ??= refreshAccessToken().finally(() => (refreshing = null));
     const newAccess = await refreshing;
     if (!newAccess) throw error;
-    return request<T>(path, init, newAccess);
+    return request<T>(path, init, newAccess, fetchImpl);
   }
 }
 
@@ -253,12 +265,21 @@ export const api = {
   createProvisionalWorksite: (name: string, village_id: string) =>
     post<Worksite>('/worksites/provisional/', { name, village_id }),
   captureToken: () => post<{ token: string; expires_at: string }>('/photos/capture-token/'),
-  uploadPhoto: (captureToken: string, uri: string) => {
+  async uploadPhoto(captureToken: string, uri: string) {
     const form = new FormData();
     form.append('capture_token', captureToken);
-    // React Native's FormData accepts a file descriptor object.
-    form.append('file', { uri, name: 'arrival.jpg', type: 'image/jpeg' } as unknown as Blob);
-    return apiFetch<{ photo_id: string }>('/photos/', { method: 'POST', body: form });
+    if (Platform.OS === 'web') {
+      form.append('file', await (await fetch(uri)).blob(), 'arrival.jpg');
+      return apiFetch<{ photo_id: string }>('/photos/', { method: 'POST', body: form });
+    }
+    // Expo's upload path for SDK 57: an expo-file-system File (a Blob) sent with expo/fetch.
+    // React Native's legacy `{ uri, name, type }` object failed silently on device.
+    form.append('file', new File(uri) as unknown as Blob, 'arrival.jpg');
+    return apiFetch<{ photo_id: string }>(
+      '/photos/',
+      { method: 'POST', body: form },
+      expoFetch as unknown as FetchImpl,
+    );
   },
   checkIn: (payload: CheckInPayload) => post<Visit>('/visits/check-in/', payload),
   submitStatus: (visitId: string, body: { works_progress: WorksProgress; grievance_raised: boolean; note?: string }) =>

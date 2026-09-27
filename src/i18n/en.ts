@@ -49,6 +49,9 @@ export const en: Dictionary = {
   sync: {
     synced: 'Synced',
     pending: { one: '{{count}} pending', other: '{{count}} pending' },
+    detailsTitle: 'Pending submissions',
+    lastError: 'Last error',
+    kinds: { check_in: 'Arrival', photo: 'Arrival photo', status: 'Worksite status', check_out: 'Departure', reason: 'Reason' },
     signOutPendingTitle: 'Submissions are pending',
     signOutPendingBody: '{{count}} submission(s) have not reached the server yet. Signing out now will lose them.',
     signOutAnyway: 'Sign out anyway',

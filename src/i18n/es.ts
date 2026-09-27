@@ -49,6 +49,9 @@ export const es: Dictionary = {
   sync: {
     synced: 'Sincronizado',
     pending: { one: '{{count}} pendiente', other: '{{count}} pendientes' },
+    detailsTitle: 'Envíos pendientes',
+    lastError: 'Último error',
+    kinds: { check_in: 'Llegada', photo: 'Foto de llegada', status: 'Estado de la obra', check_out: 'Salida', reason: 'Motivo' },
     signOutPendingTitle: 'Hay envíos pendientes',
     signOutPendingBody:
       '{{count}} envío(s) aún no han llegado al servidor. Si cierra sesión ahora, se perderán.',

@@ -47,6 +47,9 @@ export const fr = {
   sync: {
     synced: 'Synchronisé',
     pending: { one: '{{count}} en attente', other: '{{count}} en attente' },
+    detailsTitle: 'Détail des envois en attente',
+    lastError: 'Dernière erreur',
+    kinds: { check_in: 'Arrivée', photo: 'Photo d’arrivée', status: 'État du chantier', check_out: 'Départ', reason: 'Raison' },
     signOutPendingTitle: 'Des envois sont en attente',
     signOutPendingBody:
       '{{count}} envoi(s) ne sont pas encore parvenus au serveur. Si vous vous déconnectez maintenant, ils seront perdus.',
