@@ -7,14 +7,22 @@
     "development": {
       "developmentClient": false,
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "https://suivi-terrain-backend.vercel.app" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://suivi-terrain-backend.vercel.app"
+      }
     },
     "production": {
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_API_URL": "https://suivi-terrain-backend.vercel.app" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://suivi-terrain-backend.vercel.app"
+      }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6816637659"
+      }
+    }
   }
 }
