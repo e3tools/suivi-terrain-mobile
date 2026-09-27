@@ -1,0 +1,78 @@
+import * as Crypto from 'expo-crypto';
+import { router } from 'expo-router';
+
+import { api, ApiError, NetworkError, type Visit } from '@/lib/api';
+import { setCapturedPhoto, setCurrentVisit, type CurrentVisit } from '@/lib/current-visit';
+import type { Fix } from '@/lib/location';
+import { isVisit, setCaptureToken, submit } from '@/lib/queue';
+
+export type WorksiteRef = CurrentVisit['worksite'];
+
+export function newLocalId() {
+  return Crypto.randomUUID();
+}
+
+/**
+ * Request the capture token before the camera opens (BR-11), then open the in-app camera.
+ * If the phone is offline the camera still opens; the queue fetches a token when it can.
+ */
+export async function openCamera(localId: string) {
+  try {
+    const { token } = await api.captureToken();
+    await setCaptureToken(localId, token);
+  } catch (error) {
+    if (!(error instanceof NetworkError)) throw error;
+  }
+  setCapturedPhoto(null);
+  router.push('/camera');
+}
+
+export class CheckInRejected extends Error {
+  constructor(public cause: ApiError) {
+    super(cause.code ?? 'rejected');
+  }
+}
+
+/**
+ * Record the arrival. A failed location check never blocks it: the server stores the
+ * visit as unverified and the flow continues. Returns the server's visit, or null if queued.
+ */
+export async function performCheckIn({
+  localId,
+  worksite,
+  fix,
+  photoUri,
+}: {
+  localId: string;
+  worksite: WorksiteRef;
+  fix: Fix | null;
+  photoUri: string;
+}): Promise<Visit | null> {
+  const outcome = await submit<Visit | ApiError>({
+    kind: 'check_in',
+    localId,
+    payload: {
+      worksite_id: worksite.id,
+      lat: fix?.lat ?? null,
+      lng: fix?.lng ?? null,
+      accuracy_m: fix?.accuracy_m ?? null,
+      is_mock_location: fix?.mocked ?? false,
+      idempotency_key: Crypto.randomUUID(),
+    },
+  });
+  if (!outcome.queued && outcome.result instanceof ApiError) throw new CheckInRejected(outcome.result);
+  await submit({ kind: 'photo', localId, uri: photoUri });
+  setCapturedPhoto(null);
+
+  const visit = !outcome.queued && isVisit(outcome.result) ? outcome.result : null;
+  await setCurrentVisit({
+    localId,
+    worksite,
+    arrivedAt: new Date().toISOString(),
+    serverArrivedAt: visit?.checked_in_at,
+    state: visit?.state,
+    unverifiedReason: visit?.unverified_reason ?? null,
+    queued: visit === null,
+  });
+  return visit;
+}

@@ -1,0 +1,64 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+
+import { api, type Visit } from '@/lib/api';
+import { loadCurrentVisit, setCurrentVisit } from '@/lib/current-visit';
+import { flush, linkVisit } from '@/lib/queue';
+
+/** Visits needing a reason, and resuming a visit that the server knows is still open. */
+export function useVisitStatus() {
+  const [needingReason, setNeedingReason] = useState<Visit[]>([]);
+
+  const refresh = useCallback(async () => {
+    await flush().catch(() => undefined);
+    const [visits, open, local] = await Promise.all([api.myVisits(), api.openVisit(), loadCurrentVisit()]);
+    setNeedingReason(visits.filter((v) => v.needs_reason && !(open && v.id === open.id)));
+    if (open && !local) {
+      await linkVisit(open.id, open.id);
+      await setCurrentVisit({
+        localId: open.id,
+        worksite: {
+          id: open.worksite.id,
+          name: open.worksite.name,
+          village: open.worksite.village.name,
+          has_coordinate: open.worksite.has_coordinate,
+          is_high_risk: open.worksite.is_high_risk,
+        },
+        arrivedAt: open.checked_in_at,
+        serverArrivedAt: open.checked_in_at,
+        state: open.state,
+        unverifiedReason: open.unverified_reason,
+        queued: false,
+        status: open.status
+          ? { ...open.status, note: open.status.note ?? undefined }
+          : undefined,
+      });
+    } else if (!open && local && !local.queued) {
+      // Closed elsewhere (auto-close, or checked out on another attempt).
+      await setCurrentVisit(null);
+    }
+  }, []);
+
+  return { needingReason, refresh };
+}
+
+export function useFocusRefresh(load: () => Promise<void>) {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const run = useCallback(async () => {
+    setError(false);
+    try {
+      await load();
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      run();
+    }, [run]),
+  );
+  return { loading, error, reload: run };
+}

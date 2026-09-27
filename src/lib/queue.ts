@@ -1,0 +1,200 @@
+/**
+ * Retry queue for field submissions (Story 2.7).
+ *
+ * This is a queue, not a sync engine (CLAUDE.md non-negotiable 7): every write is
+ * enqueued with its idempotency key and sent immediately; if the network fails it is
+ * kept on the phone and retried in order with the same key. Nothing is reconciled and
+ * there is no local-first data model. The server still records its own receipt time;
+ * the capture time travels only as metadata (`client_captured_at`).
+ */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Directory, File, Paths } from 'expo-file-system';
+import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
+
+import { api, ApiError, NetworkError, type CheckInPayload, type ReasonCode, type Visit, type WorksProgress } from '@/lib/api';
+
+const STORAGE_KEY = 'queue.v1';
+
+type Base = { id: string; localId: string; createdAt: string };
+
+export type Op = Base &
+  (
+    | { kind: 'check_in'; payload: Omit<CheckInPayload, 'capture_token'> & { capture_token?: string } }
+    | { kind: 'photo'; uri: string }
+    | { kind: 'status'; body: { works_progress: WorksProgress; grievance_raised: boolean; note?: string } }
+    | {
+        kind: 'check_out';
+        body: { lat: number | null; lng: number | null; accuracy_m: number | null; idempotency_key: string };
+      }
+    | { kind: 'reason'; code: ReasonCode; note?: string }
+  );
+
+type VisitRef = { serverId?: string; captureToken?: string };
+type State = { ops: Op[]; visits: Record<string, VisitRef> };
+
+let state: State = { ops: [], visits: {} };
+let loaded = false;
+let flushing: Promise<void> | null = null;
+const results = new Map<string, unknown>();
+const listeners = new Set<() => void>();
+
+function emit() {
+  listeners.forEach((listener) => listener());
+}
+
+async function persist() {
+  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  emit();
+}
+
+export async function loadQueue() {
+  if (loaded) return;
+  const raw = await AsyncStorage.getItem(STORAGE_KEY);
+  if (raw) state = JSON.parse(raw);
+  loaded = true;
+  emit();
+}
+
+export function pendingCount() {
+  return state.ops.length;
+}
+
+export function usePendingCount() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    pendingCount,
+  );
+}
+
+export function serverIdFor(localId: string) {
+  return state.visits[localId]?.serverId;
+}
+
+/** Register a visit already known to the server (e.g. resumed after a restart). */
+export async function linkVisit(localId: string, serverId: string, captureToken?: string) {
+  await loadQueue();
+  state.visits[localId] = { ...state.visits[localId], serverId, captureToken };
+  await persist();
+}
+
+export async function setCaptureToken(localId: string, captureToken: string) {
+  await loadQueue();
+  state.visits[localId] = { ...state.visits[localId], captureToken };
+  await persist();
+}
+
+function keepPhoto(uri: string, id: string): string {
+  if (Platform.OS === 'web') return uri;
+  // Keep queued photos out of the cache directory, which the OS may clear.
+  const dir = new Directory(Paths.document, 'queue');
+  dir.create({ idempotent: true });
+  const target = new File(dir, `${id}.jpg`);
+  new File(uri).copy(target);
+  return target.uri;
+}
+
+function dropPhoto(uri: string) {
+  if (Platform.OS === 'web') return;
+  try {
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // Already gone.
+  }
+}
+
+type NewOp = Op extends infer T ? (T extends Op ? Omit<T, 'id' | 'createdAt'> : never) : never;
+
+/**
+ * Enqueue an operation and try to send everything now.
+ * Resolves with the server response when it was sent, or `{ queued: true }` when it is waiting.
+ */
+export async function submit<T = unknown>(op: NewOp): Promise<{ queued: false; result: T } | { queued: true }> {
+  await loadQueue();
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const full = { ...op, id, createdAt: new Date().toISOString() } as Op;
+  if (full.kind === 'photo') full.uri = keepPhoto(full.uri, id);
+  state.ops.push(full);
+  await persist();
+  await flush();
+  if (results.has(id)) {
+    const result = results.get(id) as T;
+    results.delete(id);
+    return { queued: false, result };
+  }
+  return { queued: true };
+}
+
+async function send(op: Op): Promise<unknown | 'wait'> {
+  const ref = state.visits[op.localId] ?? {};
+  switch (op.kind) {
+    case 'check_in': {
+      let token = op.payload.capture_token ?? ref.captureToken;
+      if (!token) {
+        // The phone was offline when the camera opened; get the token now.
+        token = (await api.captureToken()).token;
+        state.visits[op.localId] = { ...ref, captureToken: token };
+      }
+      const visit = await api.checkIn({ ...op.payload, capture_token: token, client_captured_at: op.createdAt });
+      state.visits[op.localId] = { ...state.visits[op.localId], serverId: visit.id };
+      return visit;
+    }
+    case 'photo': {
+      if (!ref.captureToken) return 'wait';
+      const result = await api.uploadPhoto(ref.captureToken, op.uri);
+      dropPhoto(op.uri);
+      return result;
+    }
+    case 'status':
+      if (!ref.serverId) return 'wait';
+      return api.submitStatus(ref.serverId, op.body);
+    case 'check_out':
+      if (!ref.serverId) return 'wait';
+      return api.checkOut(ref.serverId, op.body);
+    case 'reason':
+      if (!ref.serverId) return 'wait';
+      return api.submitReason(ref.serverId, op.code, op.note);
+  }
+}
+
+/** Send queued operations in order. Stops at the first network failure. */
+export function flush(): Promise<void> {
+  flushing ??= (async () => {
+    await loadQueue();
+    while (state.ops.length) {
+      const op = state.ops[0];
+      let outcome: unknown;
+      try {
+        outcome = await send(op);
+      } catch (error) {
+        if (error instanceof NetworkError) break;
+        if (error instanceof ApiError && error.status === 401) break; // session problem; keep for later
+        // A 4xx the server will never accept (e.g. an already-closed visit). Retrying cannot help.
+        console.warn('Dropping queued operation', op.kind, error);
+        if (op.kind === 'photo') dropPhoto(op.uri);
+        outcome = error;
+      }
+      if (outcome === 'wait') break;
+      results.set(op.id, outcome);
+      state.ops.shift();
+      await persist();
+    }
+  })().finally(() => {
+    flushing = null;
+  });
+  return flushing;
+}
+
+export async function clearQueue() {
+  state.ops.forEach((op) => op.kind === 'photo' && dropPhoto(op.uri));
+  state = { ops: [], visits: {} };
+  await persist();
+}
+
+export function isVisit(value: unknown): value is Visit {
+  return !!value && typeof value === 'object' && 'state' in value && 'worksite' in value;
+}
