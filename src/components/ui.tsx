@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
   },
   backButton: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginLeft: -space.sm },
   text: { color: colors.ink },
-  title: { fontSize: 22, fontWeight: '700' },
+  title: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
   heading: { fontSize: 18, fontWeight: '700' },
   body: { fontSize: 16, lineHeight: 22 },
   small: { fontSize: 14, lineHeight: 20, color: colors.ink2 },

@@ -134,7 +134,7 @@ export default function DepartureScreen() {
 
 const styles = StyleSheet.create({
   times: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  time: { fontSize: 26, fontWeight: '700' },
+  time: { fontSize: 26, lineHeight: 34, fontWeight: '700' },
   stats: { flexDirection: 'row', gap: space.sm },
   locationRow: { flexDirection: 'row', alignItems: 'center' },
   next: {

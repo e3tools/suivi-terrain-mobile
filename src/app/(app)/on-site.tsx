@@ -118,8 +118,8 @@ const styles = StyleSheet.create({
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   heroLabel: { color: '#FFFFFF', fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
   heroRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
-  heroTitle: { color: '#FFFFFF', fontSize: 24, fontWeight: '700' },
+  heroTitle: { color: '#FFFFFF', fontSize: 24, lineHeight: 30, fontWeight: '700' },
   heroSub: { color: '#CFE3E0', fontSize: 15 },
-  heroTimer: { color: '#FFFFFF', fontSize: 26, fontWeight: '700' },
+  heroTimer: { color: '#FFFFFF', fontSize: 26, lineHeight: 34, fontWeight: '700' },
   label: { fontWeight: '700' },
 });
