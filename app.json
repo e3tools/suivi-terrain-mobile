@@ -12,7 +12,8 @@
       "bundleIdentifier": "org.e3initiative.fieldmonitoring",
       "infoPlist": {
         "NSCameraUsageDescription": "La photo d’arrivée est prise avec l’appareil photo de l’application.",
-        "NSLocationWhenInUseUsageDescription": "Votre position est enregistrée uniquement au pointage d’arrivée et de départ."
+        "NSLocationWhenInUseUsageDescription": "Votre position est enregistrée uniquement au pointage d’arrivée et de départ.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -71,6 +72,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "e538cd20-6a3c-4c76-bda9-d9e2aa356fcf"
+      }
+    },
+    "owner": "leonardogutierrezh"
   }
 }

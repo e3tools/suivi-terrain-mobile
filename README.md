@@ -46,3 +46,15 @@ npx tsc --noEmit
 npx expo lint
 npx expo-doctor
 ```
+
+## TestFlight
+
+EAS project: `@leonardogutierrezh/field-monitoring`. The `production` profile in `eas.json`
+points the app at `https://suivi-terrain-backend.vercel.app` and auto-increments the build number.
+
+```bash
+eas build -p ios --profile production --auto-submit
+```
+
+The first run asks for your Apple Developer sign-in to create the certificate, provisioning
+profile and App Store Connect app; later builds reuse them.
