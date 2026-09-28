@@ -1,1 +1,55 @@
 @AGENTS.md
+
+# Suivi Terrain — field app (Expo SDK 57, iOS first)
+
+Check-in / check-out app for field staff (FT, FC, SC) and safeguard specialists. Backend:
+`suivi-terrain-backend` (https://suivi-terrain-backend.vercel.app). The spec pack is in the local
+workspace (`../spec/`, `../CLAUDE.md`); its non-negotiables apply here too: server time only,
+check-out never skippable, a failed check is "not counted as missed", no offline sync engine.
+
+## Map of the app
+
+| Screen | File |
+|---|---|
+| Home (facilitator / specialist) | `src/components/home/*` via `src/app/(app)/index.tsx` |
+| Nearby check-in ("¿Dónde está?") | `src/app/(app)/nearby.tsx` |
+| Arrival (location, map, photo) | `src/app/(app)/arrival.tsx`, `src/components/worksite-map.tsx` |
+| Camera (in-app only, no gallery) | `src/app/(app)/camera.tsx`, `src/lib/photo.ts` |
+| On site → departure → exception | `on-site.tsx`, `departure.tsx`, `exception.tsx` |
+| History and visit detail | `history.tsx`, `visit/[id].tsx` |
+
+`src/lib/api.ts` (all endpoints, token refresh), `src/lib/queue.ts` (retry queue),
+`src/lib/check-in.ts` (shared check-in flow, `arrivalParams`), `src/lib/current-visit.ts`.
+
+## Things that are easy to break
+
+- **Retry queue, not a sync engine.** Every write goes through `submit()` with a fixed idempotency
+  key. Photos never block other ops; order is kept per visit for the rest.
+- **Photo upload uses `expo/fetch` + an `expo-file-system` `File`.** The legacy React Native
+  `{ uri, name, type }` FormData failed silently on device. Do not revert.
+- **Photos are compressed on device** (long side ≤1280 px, ~200 KB). This strips EXIF by design.
+- **i18n:** every string goes through `t()`. `src/i18n/fr.ts` is the source; `en.ts` and `es.ts`
+  are typed `Dictionary`, so a missing key fails `tsc`.
+- **React Compiler lint:** no synchronous `setState` in effects (set state in promise callbacks or
+  handlers) and no impure calls during render (`useState(() => Date.now())`).
+- **Typed routes:** after adding a screen, run `npx expo start` once to regenerate
+  `.expo/types/router.d.ts`, or `tsc` rejects the new path.
+- **Backend compatibility:** builds already in TestFlight keep sending their field names; change the
+  backend to accept both before renaming anything in the app.
+- `react-native-maps` uses Apple Maps on iOS (no key). Android needs a Google Maps key first.
+  `worksite-map.web.tsx` is a no-op so the web build still runs.
+
+## Commands
+
+```bash
+npx tsc --noEmit && npx expo lint && npx expo-doctor   # run before calling anything done
+npx expo start                                         # dev; web build (w) is fine for UI checks
+EAS_BUILD_NO_EXPO_GO_WARNING=true eas build -p ios --profile production --auto-submit --non-interactive --no-wait
+```
+
+Release: `eas.json` production profile points at the Vercel API, build numbers auto-increment
+remotely, `ascAppId` 6816637659 is set, so builds submit to TestFlight without an Apple login.
+The iOS Simulator has no camera: photo capture can only be tested on a phone. Web-build photos do
+not load (they need the auth header, which only native `expo-image` sends).
+
+End commit messages with the `Co-Authored-By` line the session provides.
