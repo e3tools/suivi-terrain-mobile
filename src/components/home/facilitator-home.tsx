@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FormsEntry } from '@/components/forms/forms-entry';
 import { ProfileHeader } from '@/components/home/profile-header';
 import { useFocusRefresh, useVisitStatus } from '@/components/home/use-home-data';
 import { TodayCard } from '@/components/home/today-card';
@@ -71,6 +72,7 @@ export function FacilitatorHome({ user }: { user: User }) {
         {loading && !presence ? <ActivityIndicator /> : null}
         {presence ? <PresenceCard presence={presence} role={user.role} /> : null}
         <TodayCard visits={recent} />
+        <FormsEntry />
 
         <SectionLabel right={t('home.oldestFirst')}>{t('home.myWorksites')}</SectionLabel>
         <View style={styles.list}>

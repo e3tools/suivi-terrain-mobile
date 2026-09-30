@@ -2,7 +2,8 @@ import { fetch as expoFetch } from 'expo/fetch';
 import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
-import { API_BASE } from '@/lib/config';
+import { API_BASE, API_URL } from '@/lib/config';
+import type { PushItem, PushResult, SyncPayload } from '@/lib/forms/types';
 import * as storage from '@/lib/secure-storage';
 
 const ACCESS_KEY = 'auth.access';
@@ -172,6 +173,11 @@ export function photoUrl(visitId: string) {
   return `${API_BASE}/visits/${visitId}/photo/`;
 }
 
+/** Absolute URL of a form attachment (the API returns site-relative paths). */
+export function attachmentUrl(path: string) {
+  return `${API_URL}${path}`;
+}
+
 export async function hasSession() {
   return (await storage.getItem(REFRESH_KEY)) !== null;
 }
@@ -307,6 +313,35 @@ export const api = {
     );
   },
   checkIn: (payload: CheckInPayload) => post<Visit>('/visits/check-in/', payload),
+
+  // MIS forms (offline-first; see src/lib/forms).
+  formsSync: (since?: string | null) =>
+    apiFetch<SyncPayload>(`/forms/sync/${since ? `?since=${encodeURIComponent(since)}` : ''}`),
+  formsPush: (items: PushItem[]) =>
+    post<{ server_time: string; results: PushResult[] }>('/forms/push/', { items }),
+  async uploadFormFile(file: {
+    client_uuid: string;
+    kind: 'record' | 'response';
+    owner_id: number;
+    field_name: string;
+    uri: string;
+  }) {
+    const form = new FormData();
+    form.append('client_uuid', file.client_uuid);
+    form.append('kind', file.kind);
+    form.append('owner_id', String(file.owner_id));
+    form.append('field_name', file.field_name);
+    if (Platform.OS === 'web') {
+      form.append('file', await (await fetch(file.uri)).blob(), 'photo.jpg');
+      return apiFetch<{ status: string; id: number }>('/forms/attachments/', { method: 'POST', body: form });
+    }
+    form.append('file', new File(file.uri) as unknown as Blob, 'photo.jpg');
+    return apiFetch<{ status: string; id: number }>(
+      '/forms/attachments/',
+      { method: 'POST', body: form },
+      expoFetch as unknown as FetchImpl,
+    );
+  },
   submitStatus: (visitId: string, body: { works_progress: WorksProgress; issue_reported: boolean; note?: string }) =>
     post(`/visits/${visitId}/status/`, body),
   checkOut: (

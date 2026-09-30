@@ -1,0 +1,165 @@
+/** Shapes of the MIS forms API (/api/v1/forms/) and of what the phone keeps locally. */
+
+export type Answers = Record<string, unknown>;
+
+export type FieldProperty = {
+  type: string;
+  enum?: string[];
+  multi?: string[];
+  format?: string;
+  display?: string;
+  validators?: Record<string, string | number | undefined>;
+};
+
+export type Condition = { field: string; operator?: string; value?: string; is_parent_form?: boolean; logic?: 'AND' | 'OR' };
+
+export type FieldOptions = {
+  label?: string;
+  help?: string;
+  order?: number;
+  placeholder?: string;
+  dependencies?: { conditions?: Condition[] } & Record<string, unknown>;
+};
+
+export type SchemaPage = {
+  page: { properties?: Record<string, FieldProperty>; required?: string[] };
+  options?: { fields?: Record<string, FieldOptions> };
+};
+
+export type Schema = { form?: SchemaPage[] };
+
+export type RemoteAttachment = { id: number; client_uuid: string | null; field_name: string; url: string };
+
+export type TrackableObjectType = {
+  id: number;
+  name: string;
+  description: string;
+  icon: string;
+  color: string;
+  identifier_field: string | null;
+  schema: Schema;
+  schema_version: number;
+  can_create: boolean;
+};
+
+export type FollowUpEventType = {
+  id: number;
+  name: string;
+  description: string;
+  identifier_field: string | null;
+  is_one_off: boolean;
+  order: number;
+  trackable_object_ids: number[];
+  standalone: boolean;
+  depends_on: number[];
+  schema: Schema;
+  schema_version: number;
+  can_fill: boolean;
+};
+
+export type Unit = { id: number; name: string; parent_id: number | null; level: string; level_order: number };
+
+export type RemoteRecord = {
+  id: number;
+  client_uuid: string | null;
+  trackable_object_id: number;
+  identifier: string;
+  answers: Answers;
+  version: number;
+  schema_version: number | null;
+  created_by_me: boolean;
+  created_at: string;
+  updated_at: string;
+  attachments: RemoteAttachment[];
+};
+
+export type RemoteResponse = {
+  id: number;
+  client_uuid: string | null;
+  follow_up_event_id: number;
+  record_id: number | null;
+  answers: Answers;
+  version: number;
+  schema_version: number | null;
+  created_by_me: boolean;
+  created_at: string;
+  updated_at: string;
+  attachments: RemoteAttachment[];
+};
+
+export type SyncPayload = {
+  server_time: string;
+  full: boolean;
+  trackable_objects: TrackableObjectType[];
+  follow_up_events: FollowUpEventType[];
+  administrative_units: Unit[];
+  my_unit_ids: number[];
+  trackable_object_options: Record<string, { id: number; label: string }[]>;
+  records: RemoteRecord[];
+  record_ids: number[];
+  responses: RemoteResponse[];
+  response_ids: number[];
+};
+
+export type PushItem = {
+  kind: 'record' | 'response';
+  op: 'create' | 'update';
+  client_uuid?: string;
+  id?: number;
+  base_version?: number;
+  trackable_object_id?: number;
+  follow_up_event_id?: number;
+  record_id?: number;
+  record_client_uuid?: string;
+  answers: Answers;
+};
+
+export type PushResult = {
+  client_uuid: string | number | null;
+  status: 'created' | 'updated' | 'duplicate' | 'conflict' | 'invalid' | 'forbidden' | 'not_found';
+  id?: number;
+  version?: number;
+  reason?: 'stale' | 'already_answered';
+  errors?: Record<string, string[]>;
+  depends_on?: number[];
+  server?: RemoteRecord | RemoteResponse;
+};
+
+/** Why an item waits for the agent (the "needs attention" list). */
+export type Attention = {
+  status: Exclude<PushResult['status'], 'created' | 'updated' | 'duplicate'>;
+  reason?: PushResult['reason'];
+  errors?: Record<string, string[]>;
+  server?: { answers: Answers; version: number };
+};
+
+/** A record or follow-up response as the phone keeps it. `key` is stable across sync. */
+type LocalBase = {
+  key: string;
+  id: number | null;
+  answers: Answers;
+  /** Server version the local answers are based on (0 for a record never sent). */
+  version: number;
+  created_by_me: boolean;
+  created_at: string;
+  updated_at: string;
+  attachments: RemoteAttachment[];
+  /** Waiting in the outbox. */
+  pending: boolean;
+  attention: Attention | null;
+};
+
+export type LocalRecord = LocalBase & { trackable_object_id: number };
+export type LocalResponse = LocalBase & { follow_up_event_id: number; record_key: string | null };
+
+/** A photo taken for a form field, uploaded once its record or response exists on the server. */
+export type LocalFile = {
+  client_uuid: string;
+  owner_kind: 'record' | 'response';
+  owner_key: string;
+  field_name: string;
+  uri: string;
+  uploaded: boolean;
+};
+
+export type OutboxOp = { seq: number; kind: 'record' | 'response'; op: 'create' | 'update'; key: string };

@@ -21,7 +21,26 @@ check-out never skippable, a failed check is "not counted as missed", no offline
 `src/lib/api.ts` (all endpoints, token refresh), `src/lib/queue.ts` (retry queue),
 `src/lib/check-in.ts` (shared check-in flow, `arrivalParams`), `src/lib/current-visit.ts`.
 
-## Things that are easy to break
+## MIS forms (offline-first, `src/lib/forms/`)
+
+Forms come from e3MIS's `/api/v1/forms/` (see e3MIS `CLAUDE.md`). Unlike visits, they work with no
+signal at all (merge plan D2):
+- `db.ts` — SQLite (`expo-sqlite`): `docs` + ordered `outbox`. `db.web.ts` is a localStorage stand-in
+  for web UI checks only.
+- `store.ts` — in-memory state written through to SQLite; `useForms(selector)` must return a stable
+  slice (`s => s.records`), not a new array. Saving is local-first: `saveRecord`/`saveResponse` queue
+  one outbox op per item (a later edit of a queued item just updates its answers).
+- `sync.ts` — push outbox (ordered batches) → upload photos whose owner now has a server id → pull
+  changes since `lastServerTime`. Runs on sign-in, reconnect (NetInfo), foreground, after each save and
+  "Sync now". Server outcomes other than created/updated/duplicate become `attention` on the item
+  (screen `forms/attention.tsx`: keep server / keep mine / fix / discard). Nothing is dropped silently.
+- `schema.ts` — reads MIS schemas like the server: all pages, `order`, display conditions (values
+  compared as text, `True`/`False` for booleans), checks. Geolocation answers are `"lat lng accuracy"`.
+- Keys: `client_uuid` for items created on the phone, `s:<id>` for items from the web.
+- Form photos use the same in-app camera (`/camera?purpose=form`, no gallery, BR-11); the answer is the
+  `"Attachment"` marker and the file uploads after the answers.
+- Local data is per user and wiped on sign-out (the sign-out warning counts unsent forms too).
+
 
 - **Retry queue, not a sync engine.** Every write goes through `submit()` with a fixed idempotency
   key. Photos never block other ops; order is kept per visit for the rest.

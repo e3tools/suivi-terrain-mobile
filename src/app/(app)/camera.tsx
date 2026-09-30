@@ -1,5 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,11 +8,13 @@ import { Icon } from '@/components/icon';
 import { Button, Centered, Screen, Txt } from '@/components/ui';
 import { t } from '@/i18n';
 import { setCapturedPhoto } from '@/lib/current-visit';
+import { setFormPhoto } from '@/lib/forms/capture';
 import { compressPhoto } from '@/lib/photo';
 import { colors, space } from '@/theme/tokens';
 
-/** In-app camera. No gallery picker exists anywhere in the app (BR-11). */
+/** In-app camera. No gallery picker exists anywhere in the app (BR-11). Serves visits and form photos. */
 export default function CameraScreen() {
+  const { purpose } = useLocalSearchParams<{ purpose?: string }>();
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [busy, setBusy] = useState(false);
@@ -41,7 +43,8 @@ export default function CameraScreen() {
       const photo = await camera.current?.takePictureAsync({ quality: 0.5, exif: false });
       if (!photo) throw new Error('no photo');
       const compressed = await compressPhoto(photo.uri, photo.width, photo.height);
-      setCapturedPhoto(compressed.uri);
+      if (purpose === 'form') setFormPhoto(compressed.uri);
+      else setCapturedPhoto(compressed.uri);
       router.back();
     } catch {
       setFailed(true);

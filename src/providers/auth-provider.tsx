@@ -4,6 +4,8 @@ import { Alert } from 'react-native';
 import { setProfileLocale, t } from '@/i18n';
 import { api, ApiError, hasSession, type User } from '@/lib/api';
 import { setCurrentVisit } from '@/lib/current-visit';
+import { initForms, resetForms, unsentCount } from '@/lib/forms/store';
+import { startFormsSync, syncNow } from '@/lib/forms/sync';
 import { clearQueue, flush, loadQueue, pendingCount } from '@/lib/queue';
 import * as storage from '@/lib/secure-storage';
 
@@ -34,16 +36,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const forceSignOut = useCallback(async () => {
     await api.logout();
     await clearQueue();
+    await resetForms();
     await setCurrentVisit(null);
     await storage.deleteItem(USER_KEY);
     setUser(null);
     setStatus('signedOut');
   }, []);
 
-  /** Story 1.5: never silently drop queued visits on sign-out. */
+  /** Story 1.5: never silently drop queued visits (or forms filled offline) on sign-out. */
   const signOut = useCallback(async () => {
     await flush();
-    const pending = pendingCount();
+    await syncNow().catch(() => undefined);
+    const pending = pendingCount() + unsentCount();
     if (pending === 0) return forceSignOut();
     Alert.alert(t('sync.signOutPendingTitle'), t('sync.signOutPendingBody', { count: pending }), [
       { text: t('common.cancel'), style: 'cancel' },
@@ -88,6 +92,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
     [storeUser],
   );
+
+  // MIS forms live on the phone per user; sync them for as long as someone is signed in.
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    initForms(userId)
+      .then(() => {
+        if (!cancelled) stop = startFormsSync();
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [userId]);
 
   const value = useMemo(
     () => ({ status, user, signIn, signOut, refreshUser }),
