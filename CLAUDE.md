@@ -3,7 +3,7 @@
 # Suivi Terrain — field app (Expo SDK 57, iOS first)
 
 Check-in / check-out app for field staff (FT, FC, SC) and safeguard specialists. Backend:
-`suivi-terrain-backend` (https://suivi-terrain-backend.vercel.app). The spec pack is in the local
+the field monitoring API in e3MIS (`e3tools/e3MIS`, `fieldmonitoring/`; demo https://e3mis-demo.vercel.app). The spec pack is in the local
 workspace (`../spec/`, `../CLAUDE.md`); its non-negotiables apply here too: server time only,
 check-out never skippable, a failed check is "not counted as missed", no offline sync engine.
 

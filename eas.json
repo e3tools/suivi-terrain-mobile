@@ -8,13 +8,13 @@
       "developmentClient": false,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://suivi-terrain-backend.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://e3mis-demo.vercel.app"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://suivi-terrain-backend.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://e3mis-demo.vercel.app"
       }
     }
   },

@@ -34,10 +34,10 @@ export const fr = {
   },
   signIn: {
     subtitle: 'Connectez-vous pour continuer',
-    username: 'Identifiant',
+    username: 'Adresse e-mail',
     password: 'Mot de passe',
     submit: 'Se connecter',
-    badCredentials: 'Identifiant ou mot de passe incorrect.',
+    badCredentials: 'Adresse e-mail ou mot de passe incorrect.',
   },
   webOnly: {
     title: 'Utilisez le tableau de bord web',

@@ -39,8 +39,9 @@ export default function SignInScreen() {
           label={t('signIn.username')}
           autoCapitalize="none"
           autoCorrect={false}
-          autoComplete="username"
+          autoComplete="email"
           textContentType="username"
+          keyboardType="email-address"
           value={username}
           onChangeText={setUsername}
         />

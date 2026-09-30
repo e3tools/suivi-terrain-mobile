@@ -36,10 +36,10 @@ export const en: Dictionary = {
   },
   signIn: {
     subtitle: 'Sign in to continue',
-    username: 'Username',
+    username: 'Email',
     password: 'Password',
     submit: 'Sign in',
-    badCredentials: 'Incorrect username or password.',
+    badCredentials: 'Incorrect email or password.',
   },
   webOnly: {
     title: 'Use the web dashboard',

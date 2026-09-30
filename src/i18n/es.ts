@@ -36,10 +36,10 @@ export const es: Dictionary = {
   },
   signIn: {
     subtitle: 'Inicie sesión para continuar',
-    username: 'Usuario',
+    username: 'Correo electrónico',
     password: 'Contraseña',
     submit: 'Iniciar sesión',
-    badCredentials: 'Usuario o contraseña incorrectos.',
+    badCredentials: 'Correo electrónico o contraseña incorrectos.',
   },
   webOnly: {
     title: 'Use el panel web',
