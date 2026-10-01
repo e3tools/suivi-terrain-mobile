@@ -95,14 +95,20 @@ function asText(value: unknown): string {
   return String(value);
 }
 
+/** Yes/No answers match "true"/"false" in any case: the MIS form builder saves lowercase, older forms "True". */
+function sameText(value: unknown, expected: unknown): boolean {
+  if (typeof value === 'boolean') return asText(value).toLowerCase() === String(expected).toLowerCase();
+  return asText(value) === String(expected);
+}
+
 function holds(value: unknown, operator = 'equals', expected = ''): boolean {
   if (value === undefined || value === null || value === '') return false;
   const text = asText(value);
   switch (operator) {
     case 'equals':
-      return text === String(expected);
+      return sameText(value, expected);
     case 'not_equals':
-      return text !== String(expected);
+      return !sameText(value, expected);
     case 'contains':
       return Array.isArray(value) ? value.map(String).includes(String(expected)) : text.includes(String(expected));
     case 'greater_than':
