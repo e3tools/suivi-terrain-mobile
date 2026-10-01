@@ -7,7 +7,7 @@ import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import { Icon } from '@/components/icon';
 import { OptionsModal, UnitPicker } from '@/components/forms/pickers';
 import { Button, Choice, Txt } from '@/components/ui';
-import { t } from '@/i18n';
+import { intlLocale, t } from '@/i18n';
 import { accessToken, attachmentUrl } from '@/lib/api';
 import { requestFormPhoto } from '@/lib/forms/capture';
 import { formatLocation, isShown, parseLocation, type FieldDef, type FieldError } from '@/lib/forms/schema';
@@ -215,7 +215,7 @@ function DateField({ field, value, set }: WidgetProps) {
   if (Platform.OS === 'android') {
     return (
       <PickerButton
-        label={current ? current.toLocaleDateString() : null}
+        label={current ? current.toLocaleDateString(intlLocale()) : null}
         placeholder={t('forms.choose')}
         onPress={() =>
           DateTimePickerAndroid.open({
@@ -232,17 +232,24 @@ function DateField({ field, value, set }: WidgetProps) {
       />
     );
   }
+  // iOS's compact picker always displays a date, even with no answer. Until the agent picks one,
+  // show a button instead, so an empty required date is visible as empty.
+  if (!current) {
+    const start = maximumDate && maximumDate < new Date() ? maximumDate : minimumDate && minimumDate > new Date() ? minimumDate : new Date();
+    return <PickerButton label={null} placeholder={t('forms.choose')} onPress={() => set(toIso(start))} />;
+  }
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
       <DateTimePicker
-        value={current ?? new Date()}
+        value={current}
         mode="date"
         display="compact"
+        locale={intlLocale()}
         minimumDate={minimumDate}
         maximumDate={maximumDate}
         onChange={(_, date) => date && set(toIso(date))}
       />
-      {!current ? <Txt variant="small">{t('forms.choose')}</Txt> : null}
+      {!field.required ? <Button title={t('forms.clear')} variant="link" onPress={() => set(null)} /> : null}
     </View>
   );
 }

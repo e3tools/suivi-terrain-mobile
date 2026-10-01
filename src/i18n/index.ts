@@ -82,6 +82,11 @@ export function t(path: string, params: Params = {}): string {
   return value.replace(/\{\{(\w+)\}\}/g, (_, key) => String(params[key] ?? ''));
 }
 
+/** BCP 47 tag of the current language, for native pickers (they otherwise follow the app bundle's languages). */
+export function intlLocale() {
+  return INTL[currentLocale];
+}
+
 export function formatTime(iso: string | Date) {
   return new Date(iso).toLocaleTimeString(INTL[currentLocale], { hour: '2-digit', minute: '2-digit' });
 }
