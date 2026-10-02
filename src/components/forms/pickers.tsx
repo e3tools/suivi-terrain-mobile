@@ -54,6 +54,9 @@ export function OptionsModal({
         <FlatList
           data={shown}
           keyExtractor={(o) => o.value}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
           contentContainerStyle={{ paddingBottom: space.xxl }}
           ListEmptyComponent={<Txt variant="small" style={{ padding: space.lg }}>{empty ?? ''}</Txt>}
           renderItem={({ item }) => (

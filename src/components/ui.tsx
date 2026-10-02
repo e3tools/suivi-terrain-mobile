@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -14,7 +13,8 @@ import {
   type TextProps,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
 import { t } from '@/i18n';
@@ -42,7 +42,13 @@ export function Txt({
   return <Text style={[styles.text, styles[variant], style]} {...rest} />;
 }
 
-/** Page frame with a fixed footer for the primary action. */
+const MULTILINE_ROOM = 96;
+
+/**
+ * Page frame with a fixed footer for the primary action. The keyboard never covers the field being
+ * typed in: the content scrolls the focused input above the keyboard, and the footer rides on top of
+ * the keyboard so the primary action stays reachable.
+ */
 export function Screen({
   children,
   footer,
@@ -54,17 +60,31 @@ export function Screen({
   header?: ReactNode;
   scroll?: boolean;
 }) {
+  const insets = useSafeAreaInsets();
+  const [footerHeight, setFooterHeight] = useState(0);
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       {header}
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <KeyboardAwareScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          // Scrolling follows the caret, which sits at the top of a multi-line box: leave room for
+          // the whole box (110 pt) above the footer, not just its first line.
+          bottomOffset={footerHeight + space.md + MULTILINE_ROOM}>
           {children}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       ) : (
         <View style={[styles.content, { flex: 1 }]}>{children}</View>
       )}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? (
+        // The safe area already pads the bottom; while the keyboard is up that inset is under it.
+        <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }}>
+          <View style={styles.footer} onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}>
+            {footer}
+          </View>
+        </KeyboardStickyView>
+      ) : null}
     </SafeAreaView>
   );
 }

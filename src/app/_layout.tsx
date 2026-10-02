@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { loadLocale, useLocale } from '@/i18n';
 import { flush } from '@/lib/queue';
@@ -43,13 +44,15 @@ export default function RootLayout() {
 
   if (!localeReady) return null;
   return (
-    <ThemeProvider value={theme}>
-      <StatusBar style="dark" />
-      <AuthProvider>
-        {/* Keyed on the language so every screen re-renders its strings when it changes. */}
-        <RootNavigator key={locale} />
-      </AuthProvider>
-    </ThemeProvider>
+    <KeyboardProvider>
+      <ThemeProvider value={theme}>
+        <StatusBar style="dark" />
+        <AuthProvider>
+          {/* Keyed on the language so every screen re-renders its strings when it changes. */}
+          <RootNavigator key={locale} />
+        </AuthProvider>
+      </ThemeProvider>
+    </KeyboardProvider>
   );
 }
 

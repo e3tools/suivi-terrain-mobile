@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { LanguagePicker } from '@/components/language-picker';
 import { Button, Field, Screen, Txt } from '@/components/ui';
@@ -29,7 +30,7 @@ export default function SignInScreen() {
 
   return (
     <Screen scroll={false}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.form}>
+      <KeyboardAvoidingView behavior="padding" style={styles.form}>
         <LanguagePicker />
         <View style={styles.brand}>
           <Txt variant="title">{t('common.appName')}</Txt>

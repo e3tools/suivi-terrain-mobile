@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { FormRenderer } from '@/components/forms/form-renderer';
 import { Banner, Button, Centered, Header, Screen, Txt } from '@/components/ui';
@@ -107,30 +107,28 @@ function FillForm() {
 
   const hasErrors = Object.keys(errors).length > 0;
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen
-        header={<Header title={template.name} subtitle={record ? recordLabel(record, getState()) : undefined} />}
-        footer={canFill ? <Button title={t('forms.save')} icon="check" loading={saving} onPress={save} /> : undefined}>
-        {!canFill ? <Banner toneName="neutral" icon="info" body={t('forms.readOnly')} /> : null}
-        {existing?.attention ? (
-          <Banner toneName="bad" icon="alert" body={t(`forms.attention.${existing.attention.reason ?? existing.attention.status}`)} />
-        ) : null}
-        {hasErrors ? <Banner toneName="bad" icon="alert" body={t('forms.fixErrors')} /> : null}
-        <FormRenderer
-          fields={fields}
-          answers={answers}
-          onChange={(name, value) => {
-            setAnswers((a) => ({ ...a, [name]: value }));
-            if (errors[name]) setErrors(({ [name]: _removed, ...rest }) => rest);
-          }}
-          parent={parent}
-          errors={errors}
-          localPhotos={{ ...localPhotosOf(existing?.key, s), ...photos }}
-          remotePhotos={remotePhotosOf(existing)}
-          catalog={s.catalog}
-          readOnly={!canFill}
-        />
-      </Screen>
-    </KeyboardAvoidingView>
+    <Screen
+      header={<Header title={template.name} subtitle={record ? recordLabel(record, getState()) : undefined} />}
+      footer={canFill ? <Button title={t('forms.save')} icon="check" loading={saving} onPress={save} /> : undefined}>
+      {!canFill ? <Banner toneName="neutral" icon="info" body={t('forms.readOnly')} /> : null}
+      {existing?.attention ? (
+        <Banner toneName="bad" icon="alert" body={t(`forms.attention.${existing.attention.reason ?? existing.attention.status}`)} />
+      ) : null}
+      {hasErrors ? <Banner toneName="bad" icon="alert" body={t('forms.fixErrors')} /> : null}
+      <FormRenderer
+        fields={fields}
+        answers={answers}
+        onChange={(name, value) => {
+          setAnswers((a) => ({ ...a, [name]: value }));
+          if (errors[name]) setErrors(({ [name]: _removed, ...rest }) => rest);
+        }}
+        parent={parent}
+        errors={errors}
+        localPhotos={{ ...localPhotosOf(existing?.key, s), ...photos }}
+        remotePhotos={remotePhotosOf(existing)}
+        catalog={s.catalog}
+        readOnly={!canFill}
+      />
+    </Screen>
   );
 }
