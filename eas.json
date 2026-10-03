@@ -16,6 +16,15 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://e3mis-demo.vercel.app"
       }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://e3mis-demo.vercel.app"
+      }
     }
   },
   "submit": {
