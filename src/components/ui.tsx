@@ -54,16 +54,19 @@ export function Screen({
   footer,
   header,
   scroll = true,
+  tab = false,
 }: {
   children: ReactNode;
   footer?: ReactNode;
   header?: ReactNode;
   scroll?: boolean;
+  /** A tab's root screen: the tab bar sits below it and owns the bottom safe area. */
+  tab?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.screen} edges={tab ? ['top'] : ['top', 'bottom']}>
       {header}
       {scroll ? (
         <KeyboardAwareScrollView

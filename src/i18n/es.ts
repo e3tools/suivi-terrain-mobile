@@ -19,6 +19,7 @@ export const es: Dictionary = {
     networkError: 'No se puede conectar con el servidor. Compruebe la conexión.',
     unknownError: 'Se produjo un error. Inténtelo de nuevo.',
   },
+  tabs: { visits: 'Visitas', forms: 'Formularios', history: 'Historial' },
   language: {
     label: 'Idioma',
     fr: 'Français',

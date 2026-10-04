@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
@@ -40,13 +39,6 @@ export function ProfileHeader({ user }: { user: User }) {
           <LanguagePicker signedIn />
         </View>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('history.title')}
-        onPress={() => router.push('/history')}
-        style={styles.signOut}>
-        <Icon name="clock" size={22} color={colors.primary} />
-      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('home.signOut')}

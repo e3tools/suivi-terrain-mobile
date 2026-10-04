@@ -17,6 +17,7 @@ export const fr = {
     networkError: 'Impossible de joindre le serveur. Vérifiez la connexion.',
     unknownError: 'Une erreur est survenue. Réessayez.',
   },
+  tabs: { visits: 'Visites', forms: 'Formulaires', history: 'Historique' },
   language: {
     label: 'Langue',
     fr: 'Français',

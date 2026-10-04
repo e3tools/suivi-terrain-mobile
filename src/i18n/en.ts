@@ -19,6 +19,7 @@ export const en: Dictionary = {
     networkError: 'Cannot reach the server. Check your connection.',
     unknownError: 'Something went wrong. Try again.',
   },
+  tabs: { visits: 'Visits', forms: 'Forms', history: 'History' },
   language: {
     label: 'Language',
     fr: 'Français',

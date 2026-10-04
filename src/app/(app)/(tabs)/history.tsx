@@ -64,7 +64,7 @@ export default function HistoryScreen() {
   const chips = [{ id: undefined as string | undefined, name: t('history.all') }, ...worksites.map((w) => ({ id: w.id, name: w.name }))];
 
   return (
-    <Screen scroll={false} header={<Header title={t('history.title')} subtitle={t('history.subtitle', { count })} />}>
+    <Screen tab scroll={false} header={<Header title={t('history.title')} subtitle={t('history.subtitle', { count })} back={false} />}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0 }}>
         {chips.map((c) => {
           const selected = c.id === filter;

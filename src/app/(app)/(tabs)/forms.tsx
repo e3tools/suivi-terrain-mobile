@@ -38,7 +38,7 @@ export default function FormsHome() {
   const empty = catalog.trackableObjects.length === 0 && standalone.length === 0;
 
   return (
-    <Screen header={<Header title={t('forms.title')} />}>
+    <Screen tab header={<Header title={t('forms.title')} back={false} />}>
       <SyncCard />
       {empty ? <Txt variant="small">{lastSync ? t('forms.nothing') : t('forms.firstSync')}</Txt> : null}
 

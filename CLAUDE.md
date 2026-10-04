@@ -11,12 +11,14 @@ check-out never skippable, a failed check is "not counted as missed", no offline
 
 | Screen | File |
 |---|---|
-| Home (facilitator / specialist) | `src/components/home/*` via `src/app/(app)/index.tsx` |
+| Tabs: Visites · Formulaires · Historique | `src/app/(app)/(tabs)/_layout.tsx` (badge on Forms: items to review, else unsent) |
+| Home (facilitator / specialist) | `src/components/home/*` via `src/app/(app)/(tabs)/index.tsx` |
+| Forms home | `src/app/(app)/(tabs)/forms.tsx` |
 | Nearby check-in ("¿Dónde está?") | `src/app/(app)/nearby.tsx` |
 | Arrival (location, map, photo) | `src/app/(app)/arrival.tsx`, `src/components/worksite-map.tsx` |
 | Camera (in-app only, no gallery) | `src/app/(app)/camera.tsx`, `src/lib/photo.ts` |
 | On site → departure → exception | `on-site.tsx`, `departure.tsx`, `exception.tsx` |
-| History and visit detail | `history.tsx`, `visit/[id].tsx` |
+| History and visit detail | `(tabs)/history.tsx`, `visit/[id].tsx` |
 
 `src/lib/api.ts` (all endpoints, token refresh), `src/lib/queue.ts` (retry queue),
 `src/lib/check-in.ts` (shared check-in flow, `arrivalParams`), `src/lib/current-visit.ts`.

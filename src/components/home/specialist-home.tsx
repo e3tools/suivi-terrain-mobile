@@ -3,7 +3,6 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { FormsEntry } from '@/components/forms/forms-entry';
 import { ProfileHeader } from '@/components/home/profile-header';
 import { useFocusRefresh, useVisitStatus } from '@/components/home/use-home-data';
 import { TodayCard } from '@/components/home/today-card';
@@ -90,7 +89,7 @@ export function SpecialistHome({ user }: { user: User }) {
   const { loading, error, reload } = useFocusRefresh(load);
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.screen} edges={['top']}>
       <ProfileHeader user={user} />
       <ScrollView
         contentContainerStyle={styles.content}
@@ -101,7 +100,6 @@ export function SpecialistHome({ user }: { user: User }) {
         {/* Quota first, not a task list (UX flows). */}
         {quota ? <QuotaCard quota={quota} /> : null}
         <TodayCard visits={recent} />
-        <FormsEntry />
         <Banner toneName="primary" icon="info" body={t('specialist.unannounced')} />
 
         <SectionLabel>{t('specialist.leastRecent')}</SectionLabel>

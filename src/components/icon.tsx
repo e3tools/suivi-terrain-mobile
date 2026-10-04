@@ -17,6 +17,7 @@ const ICONS = {
   pause: { ios: 'pause.circle', android: 'pause_circle', web: 'pause_circle' },
   refresh: { ios: 'arrow.clockwise', android: 'refresh', web: 'refresh' },
   upload: { ios: 'arrow.up.circle', android: 'cloud_upload', web: 'cloud_upload' },
+  form: { ios: 'doc.text', android: 'description', web: 'description' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
