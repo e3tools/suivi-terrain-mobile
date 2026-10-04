@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 import MapView, { Circle, Marker } from 'react-native-maps';
 
@@ -7,6 +8,9 @@ import type { Fix } from '@/lib/location';
 import { colors, radius, space } from '@/theme/tokens';
 
 type Point = { latitude: number; longitude: number };
+
+/** Google Maps on Android needs an API key; a build without one would crash when the map mounts. */
+const MAP_AVAILABLE = Platform.OS !== 'android' || Boolean(Constants.expoConfig?.extra?.androidMaps);
 
 /** A region that shows both the worksite and the person, with some margin. */
 function regionFor(site: Point, me: Point | null, toleranceM: number) {
@@ -51,26 +55,28 @@ export function WorksiteMap({
   const me = fix ? { latitude: fix.lat, longitude: fix.lng } : null;
   return (
     <Card style={styles.card}>
-      <View style={styles.mapWrap}>
-        <MapView
-          key={me ? `${me.latitude.toFixed(4)},${me.longitude.toFixed(4)}` : 'site'}
-          style={StyleSheet.absoluteFill}
-          initialRegion={regionFor(site, me, toleranceM)}
-          showsUserLocation
-          showsMyLocationButton
-          showsCompass={false}
-          toolbarEnabled={false}
-          accessibilityLabel={t('map.accessibility', { name })}>
-          <Circle
-            center={site}
-            radius={toleranceM}
-            fillColor="rgba(21, 128, 61, 0.15)"
-            strokeColor={colors.good}
-            strokeWidth={2}
-          />
-          <Marker coordinate={site} title={name} description={t('map.zone', { radius: toleranceM })} pinColor={colors.primary} />
-        </MapView>
-      </View>
+      {MAP_AVAILABLE ? (
+        <View style={styles.mapWrap}>
+          <MapView
+            key={me ? `${me.latitude.toFixed(4)},${me.longitude.toFixed(4)}` : 'site'}
+            style={StyleSheet.absoluteFill}
+            initialRegion={regionFor(site, me, toleranceM)}
+            showsUserLocation
+            showsMyLocationButton
+            showsCompass={false}
+            toolbarEnabled={false}
+            accessibilityLabel={t('map.accessibility', { name })}>
+            <Circle
+              center={site}
+              radius={toleranceM}
+              fillColor="rgba(21, 128, 61, 0.15)"
+              strokeColor={colors.good}
+              strokeWidth={2}
+            />
+            <Marker coordinate={site} title={name} description={t('map.zone', { radius: toleranceM })} pinColor={colors.primary} />
+          </MapView>
+        </View>
+      ) : null}
       <View style={styles.legend}>
         <Txt variant="small">{t('map.legend', { radius: toleranceM })}</Txt>
         <Button

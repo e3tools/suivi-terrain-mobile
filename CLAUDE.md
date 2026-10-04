@@ -57,7 +57,11 @@ signal at all (merge plan D2):
   `.expo/types/router.d.ts`, or `tsc` rejects the new path.
 - **Backend compatibility:** builds already in TestFlight keep sending their field names; change the
   backend to accept both before renaming anything in the app.
-- `react-native-maps` uses Apple Maps on iOS (no key). Android needs a Google Maps key first.
+- `react-native-maps` uses Apple Maps on iOS (no key). Android uses Google Maps with the key in
+  `GOOGLE_MAPS_ANDROID_API_KEY` (EAS secret; `.env.local` locally; read by `app.config.js`). The key
+  lives in Google Cloud project `suivi-terrain-maps`, restricted to this package + the EAS and local
+  debug SHA-1s and to Maps SDK for Android (budget alert 1 EUR). A build without the key hides the
+  map on Android instead of crashing.
   `worksite-map.web.tsx` is a no-op so the web build still runs.
 
 ## Commands
