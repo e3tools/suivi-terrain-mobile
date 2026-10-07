@@ -298,6 +298,8 @@ export const es: Dictionary = {
     locked: 'Disponible después de: {{names}}',
     history: 'Seguimientos guardados',
     noFollowUps: 'No hay seguimientos para este tipo de ficha.',
+    noFollowUpsAtStage: 'No hay formularios que llenar en esta etapa.',
+    stage: 'Etapa:',
     answers: 'Respuestas',
     notFound: 'Esta ficha ya no está en el teléfono.',
     save: 'Guardar',

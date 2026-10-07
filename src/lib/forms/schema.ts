@@ -101,7 +101,7 @@ function sameText(value: unknown, expected: unknown): boolean {
   return asText(value) === String(expected);
 }
 
-function holds(value: unknown, operator = 'equals', expected = ''): boolean {
+export function holds(value: unknown, operator = 'equals', expected = ''): boolean {
   if (value === undefined || value === null || value === '') return false;
   const text = asText(value);
   switch (operator) {

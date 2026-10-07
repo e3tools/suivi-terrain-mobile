@@ -30,6 +30,12 @@ export type Schema = { form?: SchemaPage[] };
 
 export type RemoteAttachment = { id: number; client_uuid: string | null; field_name: string; url: string };
 
+/** A lifecycle stage of a record type (e3MIS trackableobjects/lifecycle.py). */
+export type Stage = { key: string; label: string };
+
+/** An answer that moves the record to another stage; the first match wins. */
+export type StageRule = { field: string; operator?: string; value?: string; to: string };
+
 export type TrackableObjectType = {
   id: number;
   name: string;
@@ -40,6 +46,9 @@ export type TrackableObjectType = {
   schema: Schema;
   schema_version: number;
   can_create: boolean;
+  /** Absent on servers before the lifecycle; empty when the type has none. */
+  stages?: Stage[];
+  creates_worksite?: boolean;
 };
 
 export type FollowUpEventType = {
@@ -55,6 +64,9 @@ export type FollowUpEventType = {
   schema: Schema;
   schema_version: number;
   can_fill: boolean;
+  /** Stages in which the event can be filled; empty or absent: any. */
+  stages?: string[];
+  stage_rules?: StageRule[];
 };
 
 export type Unit = { id: number; name: string; parent_id: number | null; level: string; level_order: number };
@@ -65,6 +77,7 @@ export type RemoteRecord = {
   trackable_object_id: number;
   identifier: string;
   answers: Answers;
+  stage?: string;
   version: number;
   schema_version: number | null;
   created_by_me: boolean;
@@ -149,7 +162,8 @@ type LocalBase = {
   attention: Attention | null;
 };
 
-export type LocalRecord = LocalBase & { trackable_object_id: number };
+/** `stage` is the server's; the stage shown also counts answers not sent yet (lifecycle.ts). */
+export type LocalRecord = LocalBase & { trackable_object_id: number; stage?: string };
 export type LocalResponse = LocalBase & { follow_up_event_id: number; record_key: string | null };
 
 /** A photo taken for a form field, uploaded once its record or response exists on the server. */

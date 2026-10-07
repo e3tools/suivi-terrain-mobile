@@ -1,4 +1,5 @@
 /** Read-side helpers over the forms store, mirroring the server rules (e3MIS trackableobjects/visibility.py). */
+import { isOpen, stageOf } from './lifecycle';
 import { identifierOf } from './schema';
 import type { FormsState } from './store';
 import type { Answers, FollowUpEventType, LocalRecord, LocalResponse, RemoteAttachment } from './types';
@@ -23,12 +24,14 @@ export type FollowUpStatus = {
   lockedBy: string[];
 };
 
-/** Follow-up events for a record, in order, with what the agent can do on each. */
+/** Follow-up events open for a record at its stage, in order, with what the agent can do on each. */
 export function followUpsFor(record: LocalRecord, s: FormsState): FollowUpStatus[] {
   const answered = new Set(responsesFor(record.key, null, s).map((r) => r.follow_up_event_id));
   const names = new Map(s.catalog.followUpEvents.map((e) => [e.id, e.name]));
+  const type = s.catalog.trackableObjects.find((t) => t.id === record.trackable_object_id);
+  const stage = stageOf(record, s);
   return s.catalog.followUpEvents
-    .filter((e) => e.trackable_object_ids.includes(record.trackable_object_id))
+    .filter((e) => e.trackable_object_ids.includes(record.trackable_object_id) && isOpen(e, type, stage))
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
     .map((event) => {
       const mine = responsesFor(record.key, event.id, s);

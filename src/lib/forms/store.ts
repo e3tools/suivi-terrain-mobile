@@ -156,7 +156,14 @@ export async function applyPull(payload: SyncPayload) {
   const changedRecords: Record<string, LocalRecord> = {};
   for (const remote of payload.records) {
     const key = keyOf(remote);
-    if (keep(records[key])) continue;
+    const local = records[key];
+    if (keep(local)) {
+      // Local answers win, but the stage is the server's to set.
+      if (local && remote.stage !== undefined && local.stage !== remote.stage) {
+        records[key] = changedRecords[key] = { ...local, stage: remote.stage };
+      }
+      continue;
+    }
     records[key] = changedRecords[key] = fromRemoteRecord(remote);
   }
   const recordKeyById = new Map(Object.values(records).filter((r) => r.id !== null).map((r) => [r.id as number, r.key]));
@@ -190,6 +197,7 @@ function fromRemoteRecord(remote: RemoteRecord): LocalRecord {
     id: remote.id,
     trackable_object_id: remote.trackable_object_id,
     answers: remote.answers,
+    stage: remote.stage,
     version: remote.version,
     created_by_me: remote.created_by_me,
     created_at: remote.created_at,

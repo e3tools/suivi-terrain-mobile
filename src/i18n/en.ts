@@ -292,6 +292,8 @@ export const en: Dictionary = {
     locked: 'Available after: {{names}}',
     history: 'Saved follow-ups',
     noFollowUps: 'No follow-ups for this kind of record.',
+    noFollowUpsAtStage: 'No form to fill at this stage.',
+    stage: 'Stage:',
     answers: 'Answers',
     notFound: 'This record is no longer on the phone.',
     save: 'Save',

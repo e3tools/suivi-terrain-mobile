@@ -6,6 +6,7 @@ import { RecordStatus } from '@/components/forms/record-status';
 import { Icon } from '@/components/icon';
 import { Button, Card, Centered, Header, Pill, Screen, SectionLabel, Txt } from '@/components/ui';
 import { formatDate, formatTime, t } from '@/i18n';
+import { stageLabel, stageOf } from '@/lib/forms/lifecycle';
 import { followUpsFor, recordLabel, responsesFor } from '@/lib/forms/queries';
 import { fieldsOf } from '@/lib/forms/schema';
 import { useForms } from '@/lib/forms/store';
@@ -28,6 +29,7 @@ export default function RecordScreen() {
   const type = s.catalog.trackableObjects.find((x) => x.id === record.trackable_object_id);
   const fields = type ? fieldsOf(type.schema) : [];
   const followUps = followUpsFor(record, s);
+  const stage = stageOf(record, s);
   const saved = responsesFor(record.key, null, s);
   const eventName = new Map(s.catalog.followUpEvents.map((e) => [e.id, e.name]));
 
@@ -40,6 +42,12 @@ export default function RecordScreen() {
   return (
     <Screen header={<Header title={recordLabel(record, s)} subtitle={type?.name} />}>
       <RecordStatus doc={record} />
+      {stage ? (
+        <View style={styles.stage}>
+          <Txt variant="small">{t('forms.stage')}</Txt>
+          <Pill toneName="primary" icon="info" label={stageLabel(type, stage)} />
+        </View>
+      ) : null}
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Txt variant="label" style={{ flex: 1 }}>
@@ -57,7 +65,7 @@ export default function RecordScreen() {
       </Card>
 
       <SectionLabel>{t('forms.followUps')}</SectionLabel>
-      {followUps.length === 0 ? <Txt variant="small">{t('forms.noFollowUps')}</Txt> : null}
+      {followUps.length === 0 ? <Txt variant="small">{t(stage ? 'forms.noFollowUpsAtStage' : 'forms.noFollowUps')}</Txt> : null}
       <View style={styles.list}>
         {followUps.map(({ event, count, existing, lockedBy }, index) => {
           const locked = lockedBy.length > 0;
@@ -112,6 +120,7 @@ export default function RecordScreen() {
 
 const styles = StyleSheet.create({
   list: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: space.lg },
+  stage: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   divider: { borderTopWidth: 1, borderTopColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingVertical: space.md },
 });

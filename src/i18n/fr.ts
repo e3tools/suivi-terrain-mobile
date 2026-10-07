@@ -291,6 +291,8 @@ export const fr = {
     locked: 'Disponible après : {{names}}',
     history: 'Suivis enregistrés',
     noFollowUps: 'Aucun suivi pour ce type de fiche.',
+    noFollowUpsAtStage: 'Aucun formulaire à remplir à cette étape.',
+    stage: 'Étape :',
     answers: 'Réponses',
     notFound: 'Cette fiche n’est plus sur le téléphone.',
     save: 'Enregistrer',
