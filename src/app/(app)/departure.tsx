@@ -11,6 +11,7 @@ import { setCurrentVisit, useCurrentVisit } from '@/lib/current-visit';
 import { arrivalParams } from '@/lib/check-in';
 import { getFix, type Fix } from '@/lib/location';
 import { isVisit, submit } from '@/lib/queue';
+import { clockEvidence } from '@/lib/trusted-clock';
 import { colors, space } from '@/theme/tokens';
 
 export default function DepartureScreen() {
@@ -41,7 +42,9 @@ export default function DepartureScreen() {
 
   async function confirm(then?: NearbyWorksite) {
     setSubmitting(true);
-    // Check-out is mandatory and never skippable (DEC-1). Time is set by the server.
+    // Check-out is mandatory and never skippable (DEC-1). Time is set by the server, from the
+    // trusted clock if this goes out later.
+    const clock = await clockEvidence();
     const outcome = await submit<Visit | ApiError>({
       kind: 'check_out',
       localId: visit!.localId,
@@ -50,6 +53,7 @@ export default function DepartureScreen() {
         lng: fix?.lng ?? null,
         accuracy_m: fix?.accuracy_m ?? null,
         idempotency_key: idempotencyKey,
+        clock,
       },
     });
     const result = !outcome.queued && isVisit(outcome.result) ? outcome.result : null;

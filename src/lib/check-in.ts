@@ -5,6 +5,7 @@ import { api, ApiError, NetworkError, type Visit } from '@/lib/api';
 import { setCapturedPhoto, setCurrentVisit, type CurrentVisit } from '@/lib/current-visit';
 import type { Fix } from '@/lib/location';
 import { isVisit, setCaptureToken, submit } from '@/lib/queue';
+import { clockEvidence } from '@/lib/trusted-clock';
 
 export type WorksiteRef = CurrentVisit['worksite'];
 
@@ -58,6 +59,8 @@ export async function performCheckIn({
       accuracy_m: fix?.accuracy_m ?? null,
       is_mock_location: fix?.mocked ?? false,
       idempotency_key: Crypto.randomUUID(),
+      // When the agent tapped, provable by the server if this reaches it late (trusted clock).
+      clock: await clockEvidence(),
     },
   });
   if (!outcome.queued && outcome.result instanceof ApiError) throw new CheckInRejected(outcome.result);

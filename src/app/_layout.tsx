@@ -7,6 +7,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { loadLocale, useLocale } from '@/i18n';
 import { flush } from '@/lib/queue';
+import { refreshClockAnchor } from '@/lib/trusted-clock';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { colors } from '@/theme/tokens';
 
@@ -30,11 +31,19 @@ export default function RootLayout() {
   useEffect(() => {
     // Retry queued submissions when the app returns to the foreground and periodically
     // while it is open. Nothing runs in the background.
+    // Each time the app is online it also renews the trusted-clock anchor (offline visit times).
+    refreshClockAnchor();
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') flush().catch(() => undefined);
+      if (state === 'active') {
+        flush().catch(() => undefined);
+        refreshClockAnchor();
+      }
     });
     const timer = setInterval(() => {
-      if (AppState.currentState === 'active') flush().catch(() => undefined);
+      if (AppState.currentState === 'active') {
+        flush().catch(() => undefined);
+        refreshClockAnchor();
+      }
     }, RETRY_INTERVAL_MS);
     return () => {
       subscription.remove();

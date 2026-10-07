@@ -12,7 +12,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
-import { api, ApiError, NetworkError, type CheckInPayload, type ReasonCode, type StatusBody, type Visit } from '@/lib/api';
+import { api, ApiError, NetworkError, type CheckInPayload, type CheckOutBody, type ReasonCode, type StatusBody, type Visit } from '@/lib/api';
 
 const STORAGE_KEY = 'queue.v1';
 
@@ -25,7 +25,7 @@ export type Op = Base &
     | { kind: 'status'; body: StatusBody }
     | {
         kind: 'check_out';
-        body: { lat: number | null; lng: number | null; accuracy_m: number | null; idempotency_key: string };
+        body: CheckOutBody;
       }
     | { kind: 'reason'; code: ReasonCode; note?: string }
   );
@@ -154,7 +154,7 @@ async function send(op: Op): Promise<unknown | 'wait'> {
       return api.submitStatus(ref.serverId, op.body);
     case 'check_out':
       if (!ref.serverId) return 'wait';
-      return api.checkOut(ref.serverId, op.body);
+      return api.checkOut(ref.serverId, { ...op.body, client_captured_at: op.createdAt });
     case 'reason':
       if (!ref.serverId) return 'wait';
       return api.submitReason(ref.serverId, op.code, op.note);

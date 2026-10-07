@@ -142,7 +142,26 @@ export type Quota =
       remaining_working_days: number;
     };
 
-export type Health = { status: string; server_time: string };
+export type Health = { status: string; server_time: string; clock_anchor?: string };
+
+/** Trusted-clock evidence sent with a check-in or check-out (src/lib/trusted-clock.ts). No wall-clock time. */
+export type ClockEvidence = {
+  anchor: string;
+  anchor_elapsed_ms: number;
+  anchor_boot_id: string;
+  elapsed_ms: number;
+  boot_id: string;
+};
+
+export type CheckOutBody = {
+  lat: number | null;
+  lng: number | null;
+  accuracy_m: number | null;
+  idempotency_key: string;
+  clock?: ClockEvidence;
+  /** When the phone queued it: a signal for the server, never used as the time. */
+  client_captured_at?: string;
+};
 
 export class ApiError extends Error {
   constructor(
@@ -256,6 +275,7 @@ export type CheckInPayload = {
   is_mock_location: boolean;
   idempotency_key: string;
   client_captured_at?: string;
+  clock?: ClockEvidence;
 };
 
 export const api = {
@@ -349,10 +369,7 @@ export const api = {
   },
   submitStatus: (visitId: string, body: StatusBody) =>
     post(`/visits/${visitId}/status/`, body),
-  checkOut: (
-    visitId: string,
-    body: { lat: number | null; lng: number | null; accuracy_m: number | null; idempotency_key: string },
-  ) => post<Visit>(`/visits/${visitId}/check-out/`, body),
+  checkOut: (visitId: string, body: CheckOutBody) => post<Visit>(`/visits/${visitId}/check-out/`, body),
   submitReason: (visitId: string, reason_code: ReasonCode, note?: string) =>
     post<Visit>(`/visits/${visitId}/reason/`, { reason_code, note }),
 };

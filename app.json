@@ -14,6 +14,16 @@
         "NSCameraUsageDescription": "La photo d’arrivée est prise avec l’appareil photo de l’application.",
         "NSLocationWhenInUseUsageDescription": "Votre position est enregistrée uniquement au pointage d’arrivée et de départ.",
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "35F9.1"
+            ]
+          }
+        ]
       }
     },
     "android": {
