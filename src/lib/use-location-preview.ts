@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { LocationPreview } from '@/components/location-card';
 import { api, programmeConfig } from '@/lib/api';
 import { getFix } from '@/lib/location';
+import { nearbyOrCached } from '@/lib/offline-cache';
 
 async function computePreview(worksiteId: string | null, hasCoordinate: boolean): Promise<Partial<LocationPreview>> {
   const [result, health, config] = await Promise.all([
@@ -19,9 +20,10 @@ async function computePreview(worksiteId: string | null, hasCoordinate: boolean)
   let distance: number | null = null;
   let tolerance = 100;
   if (worksiteId && hasCoordinate) {
-    // Distance is computed by the server (PostGIS), not by the phone.
-    const nearby = await api.nearby(result.fix.lat, result.fix.lng, 20_000).catch(() => []);
-    const match = nearby.find((w) => w.id === worksiteId);
+    // Distance is computed by the server (PostGIS). Offline, the phone estimates it from its saved
+    // worksites; the server still makes the check when the check-in reaches it.
+    const nearby = await nearbyOrCached(result.fix.lat, result.fix.lng, 20_000);
+    const match = nearby.data.find((w) => w.id === worksiteId);
     distance = match?.distance_m ?? null;
     tolerance = match?.tolerance_m ?? tolerance;
   }

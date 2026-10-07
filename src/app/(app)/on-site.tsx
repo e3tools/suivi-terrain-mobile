@@ -25,6 +25,7 @@ export default function OnSiteScreen() {
   const elapsed = useElapsed(visit?.serverArrivedAt ?? visit?.arrivedAt);
   const [progress, setProgress] = useState<WorksProgress>(visit?.status?.works_progress ?? 'on_schedule');
   const [issue, setIssue] = useState<'no' | 'yes'>(visit?.status?.issue_reported ? 'yes' : 'no');
+  const [issueDescription, setIssueDescription] = useState(visit?.status?.issue_description ?? '');
   const [note, setNote] = useState(visit?.status?.note ?? '');
   const [submitting, setSubmitting] = useState(false);
 
@@ -37,11 +38,18 @@ export default function OnSiteScreen() {
   }
 
   const serverId = serverIdFor(visit.localId);
+  // A reported problem needs a description (field test, Cotonou).
+  const missingDescription = issue === 'yes' && !issueDescription.trim();
   const unverified = visit.state === 'unverified';
 
   async function submitStatus() {
     setSubmitting(true);
-    const status = { works_progress: progress, issue_reported: issue === 'yes', note: note.trim() || undefined };
+    const status = {
+      works_progress: progress,
+      issue_reported: issue === 'yes',
+      issue_description: issue === 'yes' ? issueDescription.trim() : undefined,
+      note: note.trim() || undefined,
+    };
     // Submitted in the same session as the check-in (Story 2.5).
     await submit({ kind: 'status', localId: visit!.localId, body: status });
     await updateCurrentVisit({ status });
@@ -76,7 +84,16 @@ export default function OnSiteScreen() {
           </View>
         </SafeAreaView>
       }
-      footer={<Button title={t('onSite.submit')} variant="dark" icon="logout" loading={submitting} onPress={submitStatus} />}>
+      footer={
+        <Button
+          title={t('onSite.submit')}
+          variant="dark"
+          icon="logout"
+          loading={submitting}
+          disabled={missingDescription}
+          onPress={submitStatus}
+        />
+      }>
       {visit.queued ? <Banner toneName="neutral" icon="upload" body={t('sync.queuedNotice')} /> : null}
       {unverified ? (
         <Banner
@@ -107,6 +124,15 @@ export default function OnSiteScreen() {
         value={issue}
         onChange={setIssue}
       />
+      {issue === 'yes' ? (
+        <Field
+          label={t('onSite.issueDescription')}
+          hint={t('onSite.issueDescriptionHint')}
+          multiline
+          value={issueDescription}
+          onChangeText={setIssueDescription}
+        />
+      ) : null}
       <Field label={t('onSite.note')} hint={t('common.optional')} multiline value={note} onChangeText={setNote} />
       <Banner toneName="warn" icon="clock" body={t('onSite.autoCloseNotice')} />
     </Screen>

@@ -88,7 +88,12 @@ export type Visit = {
   is_mock_location: boolean;
   has_photo: boolean;
   auto_closed: boolean;
-  status: { works_progress: WorksProgress; issue_reported: boolean; note: string | null } | null;
+  status: {
+    works_progress: WorksProgress;
+    issue_reported: boolean;
+    issue_description?: string | null;
+    note: string | null;
+  } | null;
   checkout: { lat: number; lng: number } | null;
   flags: { kind: string; detail: Record<string, unknown> }[];
   field_reason_code: ReasonCode | null;
@@ -342,7 +347,7 @@ export const api = {
       expoFetch as unknown as FetchImpl,
     );
   },
-  submitStatus: (visitId: string, body: { works_progress: WorksProgress; issue_reported: boolean; note?: string }) =>
+  submitStatus: (visitId: string, body: StatusBody) =>
     post(`/visits/${visitId}/status/`, body),
   checkOut: (
     visitId: string,
@@ -352,12 +357,22 @@ export const api = {
     post<Visit>(`/visits/${visitId}/reason/`, { reason_code, note }),
 };
 
+/** The worksite status sent during a visit (Story 2.5). `issue_description` is required by the app when an issue is reported. */
+export type StatusBody = {
+  works_progress: WorksProgress;
+  issue_reported: boolean;
+  issue_description?: string;
+  note?: string;
+};
+
 export type ProgrammeConfig = { max_accuracy_m: number; review_sla_hours: number; nearby_radius_m: number };
 
 let configCache: ProgrammeConfig | null = null;
 
 /** Programme settings the app displays (tolerances, SLA). Cached for the session. */
 export async function programmeConfig(): Promise<ProgrammeConfig> {
-  configCache ??= await apiFetch<ProgrammeConfig>('/config/programme/');
+  // Kept on the phone too, so the nearby radius and accuracy limit are right offline.
+  const { cached } = await import('@/lib/offline-cache');
+  configCache ??= (await cached('programme-config', () => apiFetch<ProgrammeConfig>('/config/programme/'))).data;
   return configCache;
 }

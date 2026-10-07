@@ -12,6 +12,7 @@ import { Banner, Button, Card, Pill, SectionLabel, Txt, type Tone } from '@/comp
 import { formatDate, t } from '@/i18n';
 import { api, type Quota, type QuotaStatus, type User, type Worksite } from '@/lib/api';
 import { useCurrentVisit } from '@/lib/current-visit';
+import { cached, myWorksitesCached, offlineOnly } from '@/lib/offline-cache';
 import { colors, radius, space } from '@/theme/tokens';
 
 const STATUS_TONE: Record<QuotaStatus, Tone> = { met: 'good', ok: 'good', at_risk: 'warn', failing: 'bad' };
@@ -79,12 +80,17 @@ export function SpecialistHome({ user }: { user: User }) {
   const current = useCurrentVisit();
   const [quota, setQuota] = useState<Quota | null>(null);
   const [worksites, setWorksites] = useState<Worksite[]>([]);
+  const [offline, setOffline] = useState(false);
   const { needingReason, recent, refresh } = useVisitStatus();
 
   const load = useCallback(async () => {
-    const [q, w] = await Promise.all([api.quota(), api.myWorksites(), refresh()]);
-    setQuota(q);
-    setWorksites(w);
+    // Worksites and the counter come from the phone's last copy when there is no signal (field test, Cotonou).
+    const sites = await myWorksitesCached().catch(() => null);
+    if (sites) setWorksites(sites.data);
+    // Offline, the visit list keeps its last state; only other errors fail the screen.
+    const [q, refreshed] = await Promise.all([cached('quota', () => api.quota()), refresh().then(() => true, offlineOnly)]);
+    setQuota(q.data);
+    setOffline(!!sites?.offline || q.offline || !refreshed);
   }, [refresh]);
   const { loading, error, reload } = useFocusRefresh(load);
 
@@ -95,6 +101,7 @@ export function SpecialistHome({ user }: { user: User }) {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={false} onRefresh={reload} />}>
         {error ? <Banner toneName="warn" icon="alert" body={t('common.networkError')} onPress={reload} /> : null}
+        {offline && !error ? <Banner toneName="neutral" icon="info" body={t('home.offline')} onPress={reload} /> : null}
         <VisitBanners current={current} needingReason={needingReason} />
         {loading && !quota ? <ActivityIndicator /> : null}
         {/* Quota first, not a task list (UX flows). */}

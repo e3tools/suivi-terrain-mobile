@@ -2,7 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
-import type { UnverifiedReason, Visit, WorksProgress } from '@/lib/api';
+import type { StatusBody, UnverifiedReason, Visit } from '@/lib/api';
 
 const KEY = 'current-visit.v1';
 
@@ -15,7 +15,7 @@ export type CurrentVisit = {
   state?: Visit['state'];
   unverifiedReason?: UnverifiedReason | null;
   queued: boolean;
-  status?: { works_progress: WorksProgress; issue_reported: boolean; note?: string };
+  status?: StatusBody;
 };
 
 let current: CurrentVisit | null = null;

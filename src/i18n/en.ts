@@ -59,6 +59,7 @@ export const en: Dictionary = {
     queuedNotice: 'No network: the visit is kept on the phone and will be sent automatically.',
   },
   home: {
+    offline: 'Offline: your worksites saved on the phone are still available. Check-ins go out when the signal returns.',
     signOut: 'Sign out',
     reasonBannerTitle: 'Unverified visit — {{worksite}}',
     reasonBannerNoCheckout: 'Auto-closed at 20:00. Add a reason so it is not counted against you.',
@@ -98,6 +99,8 @@ export const en: Dictionary = {
     lastVisitAgo: 'Last visit {{days}} ago',
   },
   nearby: {
+    offline: 'Offline: worksites saved on the phone, estimated distances. The check-in goes out when the signal returns.',
+    offlineNew: 'Adding a worksite needs a connection. Pick a worksite from the list or try again with signal.',
     title: 'Where are you?',
     subtitle: 'Worksites within {{radius}} m of your position',
     locating: 'Finding your position…',
@@ -165,6 +168,8 @@ export const en: Dictionary = {
     issue: 'Any problem at the worksite since the last visit?',
     no: 'No',
     yes: 'Yes',
+    issueDescription: 'Describe the problem',
+    issueDescriptionHint: 'What you saw. Required.',
     note: 'Note',
     autoCloseNotice:
       'Leaving without checking out auto-closes the visit at 20:00, marked no check-out for your SC to review.',

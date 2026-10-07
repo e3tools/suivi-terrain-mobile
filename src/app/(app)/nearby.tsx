@@ -10,6 +10,7 @@ import { api, programmeConfig, type NearbyWorksite, type Village } from '@/lib/a
 import { CheckInRejected, newLocalId, openCamera, performCheckIn } from '@/lib/check-in';
 import { useCapturedPhoto } from '@/lib/current-visit';
 import { getFix, type Fix } from '@/lib/location';
+import { cached, nearbyOrCached } from '@/lib/offline-cache';
 import { colors, radius, space } from '@/theme/tokens';
 
 const NEW = '__new__';
@@ -23,9 +24,9 @@ async function findNearby() {
   const config = await programmeConfig().catch(() => null);
   const radius = config?.nearby_radius_m ?? 500;
   const result = await getFix();
-  if (!('fix' in result)) return { radius, fix: null, found: [] };
-  const found = await api.nearby(result.fix.lat, result.fix.lng, radius).catch(() => []);
-  return { radius, fix: result.fix, found };
+  if (!('fix' in result)) return { radius, fix: null, found: [], offline: false };
+  const nearby = await nearbyOrCached(result.fix.lat, result.fix.lng, radius);
+  return { radius, fix: result.fix, found: nearby.data, offline: nearby.offline };
 }
 
 export default function NearbyScreen() {
@@ -41,9 +42,11 @@ export default function NearbyScreen() {
   const [newVillage, setNewVillage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
 
-  const applyResult = useCallback((result: { radius: number; fix: Fix | null; found: NearbyWorksite[] }) => {
+  const applyResult = useCallback((result: { radius: number; fix: Fix | null; found: NearbyWorksite[]; offline: boolean }) => {
     setRadiusM(result.radius);
+    setOffline(result.offline);
     setFix(result.fix);
     setSites(result.found);
     setSelected((current) => current ?? result.found[0]?.id ?? null);
@@ -57,7 +60,9 @@ export default function NearbyScreen() {
 
   useEffect(() => {
     findNearby().then(applyResult);
-    api.villages().then(setVillages).catch(() => undefined);
+    cached('villages', api.villages)
+      .then((r) => setVillages(r.data))
+      .catch(() => undefined);
   }, [applyResult]);
 
   const site = sites.find((s) => s.id === selected);
@@ -97,13 +102,14 @@ export default function NearbyScreen() {
   }
 
   const canRecord =
-    !!photo && (selected === NEW ? newName.trim().length > 2 && !!newVillage : !!site);
+    !!photo && (selected === NEW ? !offline && newName.trim().length > 2 && !!newVillage : !!site);
 
   return (
     <Screen
       header={<Header title={t('nearby.title')} subtitle={t('nearby.subtitle', { radius: radiusM })} />}
       footer={<Button title={t('nearby.recordVisit')} onPress={record} loading={submitting} disabled={!canRecord} />}>
       {error ? <Banner toneName="bad" icon="alert" body={error} /> : null}
+      {offline ? <Banner toneName="neutral" icon="info" body={t('nearby.offline')} /> : null}
       <View style={styles.list}>
         {locating ? (
           <View style={styles.locating}>
@@ -158,6 +164,8 @@ export default function NearbyScreen() {
 
       {selected === NEW ? (
         <Card>
+          {/* Creating a worksite is not queued: it needs the server. */}
+          {offline ? <Banner toneName="warn" icon="alert" body={t('nearby.offlineNew')} /> : null}
           <Field label={t('nearby.newName')} value={newName} onChangeText={setNewName} />
           <Txt style={{ fontWeight: '700' }}>{t('nearby.village')}</Txt>
           <Choice

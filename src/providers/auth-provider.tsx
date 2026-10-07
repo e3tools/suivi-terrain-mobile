@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 import { setProfileLocale, t } from '@/i18n';
 import { api, ApiError, hasSession, type User } from '@/lib/api';
 import { setCurrentVisit } from '@/lib/current-visit';
+import { clearOfflineCache } from '@/lib/offline-cache';
 import { initForms, resetForms, unsentCount } from '@/lib/forms/store';
 import { startFormsSync, syncNow } from '@/lib/forms/sync';
 import { clearQueue, flush, loadQueue, pendingCount } from '@/lib/queue';
@@ -38,6 +39,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await clearQueue();
     await resetForms();
     await setCurrentVisit(null);
+    await clearOfflineCache();
     await storage.deleteItem(USER_KEY);
     setUser(null);
     setStatus('signedOut');

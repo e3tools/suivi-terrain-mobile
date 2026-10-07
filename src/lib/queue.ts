@@ -12,7 +12,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
-import { api, ApiError, NetworkError, type CheckInPayload, type ReasonCode, type Visit, type WorksProgress } from '@/lib/api';
+import { api, ApiError, NetworkError, type CheckInPayload, type ReasonCode, type StatusBody, type Visit } from '@/lib/api';
 
 const STORAGE_KEY = 'queue.v1';
 
@@ -22,7 +22,7 @@ export type Op = Base &
   (
     | { kind: 'check_in'; payload: Omit<CheckInPayload, 'capture_token'> & { capture_token?: string } }
     | { kind: 'photo'; uri: string }
-    | { kind: 'status'; body: { works_progress: WorksProgress; issue_reported: boolean; note?: string } }
+    | { kind: 'status'; body: StatusBody }
     | {
         kind: 'check_out';
         body: { lat: number | null; lng: number | null; accuracy_m: number | null; idempotency_key: string };

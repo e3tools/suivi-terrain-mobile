@@ -58,6 +58,7 @@ export const fr = {
     queuedNotice: 'Pas de réseau : la visite est gardée sur le téléphone et sera envoyée automatiquement.',
   },
   home: {
+    offline: 'Hors ligne : vos chantiers enregistrés sur le téléphone restent disponibles. Vos pointages partiront au retour du réseau.',
     signOut: 'Déconnexion',
     reasonBannerTitle: 'Visite non vérifiée — {{worksite}}',
     reasonBannerNoCheckout: 'Clôturée automatiquement à 20:00. Ajoutez une raison pour qu’elle ne soit pas comptée contre vous.',
@@ -97,6 +98,8 @@ export const fr = {
     lastVisitAgo: 'Dernière visite il y a {{days}}',
   },
   nearby: {
+    offline: 'Hors ligne : chantiers enregistrés sur le téléphone, distances estimées. Le pointage partira au retour du réseau.',
+    offlineNew: 'Ajouter un chantier demande une connexion. Choisissez un chantier de la liste ou réessayez avec du réseau.',
     title: 'Où êtes-vous ?',
     subtitle: 'Chantiers à moins de {{radius}} m de votre position',
     locating: 'Recherche de votre position…',
@@ -164,6 +167,8 @@ export const fr = {
     issue: 'Un problème sur le chantier depuis la dernière visite ?',
     no: 'Non',
     yes: 'Oui',
+    issueDescription: 'Décrivez le problème',
+    issueDescriptionHint: 'Ce que vous avez constaté. Obligatoire.',
     note: 'Note',
     autoCloseNotice:
       'Partir sans pointer le départ clôture la visite automatiquement à 20:00, marquée « sans départ », pour revue par votre SC.',

@@ -60,6 +60,7 @@ export const es: Dictionary = {
     queuedNotice: 'Sin red: la visita se guarda en el teléfono y se enviará automáticamente.',
   },
   home: {
+    offline: 'Sin conexión: sus obras guardadas en el teléfono siguen disponibles. Los registros se enviarán al volver la señal.',
     signOut: 'Cerrar sesión',
     reasonBannerTitle: 'Visita no verificada — {{worksite}}',
     reasonBannerNoCheckout: 'Cerrada automáticamente a las 20:00. Añada un motivo para que no cuente en su contra.',
@@ -100,6 +101,8 @@ export const es: Dictionary = {
     lastVisitAgo: 'Última visita hace {{days}}',
   },
   nearby: {
+    offline: 'Sin conexión: obras guardadas en el teléfono, distancias estimadas. El registro se enviará al volver la señal.',
+    offlineNew: 'Añadir una obra requiere conexión. Elija una obra de la lista o vuelva a intentarlo con señal.',
     title: '¿Dónde está?',
     subtitle: 'Obras a menos de {{radius}} m de su posición',
     locating: 'Buscando su posición…',
@@ -170,6 +173,8 @@ export const es: Dictionary = {
     issue: '¿Algún problema en la obra desde la última visita?',
     no: 'No',
     yes: 'Sí',
+    issueDescription: 'Describa el problema',
+    issueDescriptionHint: 'Lo que observó. Obligatorio.',
     note: 'Nota',
     autoCloseNotice:
       'Si se va sin registrar la salida, la visita se cierra automáticamente a las 20:00, marcada «sin salida», para que la revise su SC.',

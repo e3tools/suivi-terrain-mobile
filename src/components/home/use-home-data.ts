@@ -32,7 +32,12 @@ export function useVisitStatus() {
         unverifiedReason: open.unverified_reason,
         queued: false,
         status: open.status
-          ? { ...open.status, note: open.status.note ?? undefined }
+          ? {
+              works_progress: open.status.works_progress,
+              issue_reported: open.status.issue_reported,
+              issue_description: open.status.issue_description ?? undefined,
+              note: open.status.note ?? undefined,
+            }
           : undefined,
       });
     } else if (!open && local && !local.queued) {
