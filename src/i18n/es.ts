@@ -332,6 +332,8 @@ export const es: Dictionary = {
     locating: 'Buscando la ubicación…',
     locationFailed: 'Ubicación no encontrada. Inténtalo al aire libre.',
     accuracy: 'precisión ± {{m}} m',
+    zoneUrban: 'Zona urbana · radio de registro {{radius}} m',
+    zoneRural: 'Zona rural · radio de registro {{radius}} m',
     noOptions: 'No hay fichas disponibles. Sincroniza e inténtalo de nuevo.',
     unitTitle: 'Elegir un lugar',
     unitUp: 'Nivel superior',
@@ -348,6 +350,7 @@ export const es: Dictionary = {
       maxLength: 'Como máximo {{max}} caracteres',
       dateMin: 'No antes del {{date}}',
       dateMax: 'No después del {{date}}',
+      notBefore: 'No antes de «{{label}}»',
     },
     attention: {
       title: 'Registros por revisar',

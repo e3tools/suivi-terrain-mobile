@@ -325,6 +325,8 @@ export const fr = {
     locating: 'Recherche de la position…',
     locationFailed: 'Position introuvable. Réessayez à découvert.',
     accuracy: 'précision ± {{m}} m',
+    zoneUrban: 'Zone urbaine · rayon de pointage {{radius}} m',
+    zoneRural: 'Zone rurale · rayon de pointage {{radius}} m',
     noOptions: 'Aucune fiche disponible. Synchronisez puis réessayez.',
     unitTitle: 'Choisir un lieu',
     unitUp: 'Niveau supérieur',
@@ -341,6 +343,7 @@ export const fr = {
       maxLength: 'Au plus {{max}} caractères',
       dateMin: 'Pas avant le {{date}}',
       dateMax: 'Pas après le {{date}}',
+      notBefore: 'Pas avant « {{label}} »',
     },
     attention: {
       title: 'Saisies à revoir',

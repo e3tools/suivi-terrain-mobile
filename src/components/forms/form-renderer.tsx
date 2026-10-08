@@ -334,6 +334,11 @@ function UnitField({ field, value, set, catalog }: WidgetProps) {
         onPress={() => setOpen(true)}
         onClear={field.required ? undefined : () => set(null)}
       />
+      {unit?.zone ? (
+        <Txt variant="small">
+          {t(unit.zone === 'urban' ? 'forms.zoneUrban' : 'forms.zoneRural', { radius: unit.radius_m ?? '' })}
+        </Txt>
+      ) : null}
       <UnitPicker
         visible={open}
         units={catalog.units}

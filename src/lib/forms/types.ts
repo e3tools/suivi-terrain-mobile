@@ -69,7 +69,16 @@ export type FollowUpEventType = {
   stage_rules?: StageRule[];
 };
 
-export type Unit = { id: number; name: string; parent_id: number | null; level: string; level_order: number };
+export type Unit = {
+  id: number;
+  name: string;
+  parent_id: number | null;
+  level: string;
+  level_order: number;
+  /** Villages: urban or rural, and the check-in radius it gives (absent on older servers). */
+  zone?: 'urban' | 'rural' | null;
+  radius_m?: number | null;
+};
 
 export type RemoteRecord = {
   id: number;

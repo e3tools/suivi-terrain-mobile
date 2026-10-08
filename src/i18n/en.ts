@@ -326,6 +326,8 @@ export const en: Dictionary = {
     locating: 'Finding your location…',
     locationFailed: 'Location not found. Try again in the open.',
     accuracy: 'accuracy ± {{m}} m',
+    zoneUrban: 'Urban area · check-in radius {{radius}} m',
+    zoneRural: 'Rural area · check-in radius {{radius}} m',
     noOptions: 'No records available. Sync and try again.',
     unitTitle: 'Choose a place',
     unitUp: 'Up one level',
@@ -342,6 +344,7 @@ export const en: Dictionary = {
       maxLength: 'At most {{max}} characters',
       dateMin: 'Not before {{date}}',
       dateMax: 'Not after {{date}}',
+      notBefore: 'Not before “{{label}}”',
     },
     attention: {
       title: 'Entries to review',

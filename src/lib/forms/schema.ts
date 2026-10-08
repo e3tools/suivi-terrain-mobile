@@ -192,6 +192,17 @@ export function validate(fields: FieldDef[], answers: Answers, parent: Answers):
       if (min && value < min) errors[field.name] = { key: 'forms.errors.dateMin', params: { date: min } };
       if (max && value > max) errors[field.name] = { key: 'forms.errors.dateMax', params: { date: max } };
     }
+    // Not before another answer, e.g. the planned end of works after their start (server: min_field).
+    const other = v.min_field !== undefined ? String(v.min_field) : null;
+    if (other && !errors[field.name] && !isEmpty(answers[other])) {
+      const floor = answers[other];
+      const tooLow =
+        field.kind === 'date' ? String(value) < String(floor) : Number(value) < Number(floor);
+      if (tooLow) {
+        const label = fields.find((f) => f.name === other)?.label ?? other;
+        errors[field.name] = { key: 'forms.errors.notBefore', params: { label } };
+      }
+    }
   }
   return errors;
 }
