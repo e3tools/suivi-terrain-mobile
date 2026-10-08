@@ -5,7 +5,9 @@
 Check-in / check-out app for field staff (FT, FC, SC) and safeguard specialists. Backend:
 the field monitoring API in e3MIS (`e3tools/e3MIS`, `fieldmonitoring/`; demo https://e3mis-demo.vercel.app). The spec pack is in the local
 workspace (`../spec/`, `../CLAUDE.md`); its non-negotiables apply here too: server time only,
-check-out never skippable, a failed check is "not counted as missed", no offline sync engine.
+check-out never skippable, a failed check is "not counted as missed", visits go through the retry
+queue (not a sync engine) and offline ones are dated by the trusted clock (`src/lib/trusted-clock.ts`,
+native module `modules/trusted-clock`).
 
 ## Map of the app
 
@@ -17,11 +19,22 @@ check-out never skippable, a failed check is "not counted as missed", no offline
 | Nearby check-in ("¿Dónde está?") | `src/app/(app)/nearby.tsx` |
 | Arrival (location, map, photo) | `src/app/(app)/arrival.tsx`, `src/components/worksite-map.tsx` |
 | Camera (in-app only, no gallery) | `src/app/(app)/camera.tsx`, `src/lib/photo.ts` |
-| On site → departure → exception | `on-site.tsx`, `departure.tsx`, `exception.tsx` |
+| On site → departure → exception | `on-site.tsx` (visit form card: `src/components/visit-forms.tsx`), `departure.tsx`, `exception.tsx` |
 | History and visit detail | `(tabs)/history.tsx`, `visit/[id].tsx` |
 
 `src/lib/api.ts` (all endpoints, token refresh), `src/lib/queue.ts` (retry queue),
 `src/lib/check-in.ts` (shared check-in flow, `arrivalParams`), `src/lib/current-visit.ts`.
+
+## Visit forms and sub-project lifecycle
+
+- `src/lib/forms/lifecycle.ts` mirrors e3MIS `trackableobjects/lifecycle.py`: a record's stage is
+  the server's plus the rules of answers not sent yet, so the next form opens offline.
+- `src/lib/forms/visit.ts`: on a site whose record type `creates_worksite` (COSO "Sous-projet"),
+  forms saved during a visit carry `visit_key` = the check-in idempotency key
+  (`CurrentVisit.checkinKey`); form 1 also carries `worksite_id`. `departure.tsx` blocks check-out
+  until one is saved, or the agent gives a reason (`form_missing_note` → review).
+- Worksites carry `record_id` / `record_client_uuid` (the sub-project record), passed through
+  `arrivalParams` and `nearby.tsx` into `CurrentVisit.worksite`.
 
 ## MIS forms (offline-first, `src/lib/forms/`)
 
