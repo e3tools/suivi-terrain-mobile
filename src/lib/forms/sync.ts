@@ -59,7 +59,15 @@ function itemFor(op: OutboxOp): PushItem | null {
     const doc = s.records[op.key] as LocalRecord | undefined;
     if (!doc) return null;
     return op.op === 'create'
-      ? { kind: 'record', op: 'create', client_uuid: doc.key, trackable_object_id: doc.trackable_object_id, answers: doc.answers }
+      ? {
+          kind: 'record',
+          op: 'create',
+          client_uuid: doc.key,
+          trackable_object_id: doc.trackable_object_id,
+          answers: doc.answers,
+          visit_key: doc.visit_key,
+          worksite_id: doc.worksite_id,
+        }
       : { kind: 'record', op: 'update', id: doc.id ?? undefined, client_uuid: doc.id === null ? doc.key : undefined, base_version: doc.version, answers: doc.answers };
   }
   const doc = s.responses[op.key] as LocalResponse | undefined;
@@ -76,6 +84,7 @@ function itemFor(op: OutboxOp): PushItem | null {
     record_id: record?.id ?? undefined,
     record_client_uuid: record && record.id === null ? record.key : undefined,
     answers: doc.answers,
+    visit_key: doc.visit_key,
   };
 }
 

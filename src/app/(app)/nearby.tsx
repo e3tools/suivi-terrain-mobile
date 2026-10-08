@@ -90,6 +90,8 @@ export default function NearbyScreen() {
           village: site.village.name,
           has_coordinate: site.has_coordinate,
           is_high_risk: site.is_high_risk,
+          record_id: site.record_id ?? null,
+          record_client_uuid: site.record_client_uuid ?? null,
         };
       } else return;
       await performCheckIn({ localId, worksite, fix, photoUri: photo });

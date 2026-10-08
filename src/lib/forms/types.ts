@@ -78,6 +78,7 @@ export type RemoteRecord = {
   identifier: string;
   answers: Answers;
   stage?: string;
+  visit_key?: string;
   version: number;
   schema_version: number | null;
   created_by_me: boolean;
@@ -92,6 +93,7 @@ export type RemoteResponse = {
   follow_up_event_id: number;
   record_id: number | null;
   answers: Answers;
+  visit_key?: string;
   version: number;
   schema_version: number | null;
   created_by_me: boolean;
@@ -125,6 +127,8 @@ export type PushItem = {
   record_id?: number;
   record_client_uuid?: string;
   answers: Answers;
+  visit_key?: string;
+  worksite_id?: string;
 };
 
 export type PushResult = {
@@ -160,10 +164,17 @@ type LocalBase = {
   /** Waiting in the outbox. */
   pending: boolean;
   attention: Attention | null;
+  /** Check-in key of the worksite visit it was filled in. */
+  visit_key?: string;
 };
 
 /** `stage` is the server's; the stage shown also counts answers not sent yet (lifecycle.ts). */
-export type LocalRecord = LocalBase & { trackable_object_id: number; stage?: string };
+export type LocalRecord = LocalBase & {
+  trackable_object_id: number;
+  stage?: string;
+  /** The visited site this record describes (form 1 filled during a visit), sent once. */
+  worksite_id?: string;
+};
 export type LocalResponse = LocalBase & { follow_up_event_id: number; record_key: string | null };
 
 /** A photo taken for a form field, uploaded once its record or response exists on the server. */

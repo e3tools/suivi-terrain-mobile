@@ -52,6 +52,9 @@ export type Worksite = {
   my_last_visit_at: string | null;
   my_last_visit_state: VisitState | null;
   my_visits_today: number;
+  /** The sub-project record (form 1) describing this site; absent on older servers. */
+  record_id?: number | null;
+  record_client_uuid?: string | null;
 };
 
 export type NearbyWorksite = Worksite & {
@@ -66,7 +69,9 @@ export type UnverifiedReason =
   | 'no_checkout'
   | 'mock_location'
   | 'no_coordinate'
-  | 'no_photo';
+  | 'no_photo'
+  | 'time_unproven'
+  | 'form_missing';
 export type ReasonCode =
   | 'battery_died'
   | 'no_network'
@@ -161,6 +166,8 @@ export type CheckOutBody = {
   clock?: ClockEvidence;
   /** When the phone queued it: a signal for the server, never used as the time. */
   client_captured_at?: string;
+  /** Why no form was saved during the visit; the visit then goes to review. */
+  form_missing_note?: string;
 };
 
 export class ApiError extends Error {

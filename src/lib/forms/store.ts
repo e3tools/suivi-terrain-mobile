@@ -198,6 +198,7 @@ function fromRemoteRecord(remote: RemoteRecord): LocalRecord {
     trackable_object_id: remote.trackable_object_id,
     answers: remote.answers,
     stage: remote.stage,
+    visit_key: remote.visit_key || undefined,
     version: remote.version,
     created_by_me: remote.created_by_me,
     created_at: remote.created_at,
@@ -215,6 +216,7 @@ function fromRemoteResponse(remote: RemoteResponse, recordKeyById: Map<number, s
     follow_up_event_id: remote.follow_up_event_id,
     record_key: remote.record_id === null ? null : (recordKeyById.get(remote.record_id) ?? `s:${remote.record_id}`),
     answers: remote.answers,
+    visit_key: remote.visit_key || undefined,
     version: remote.version,
     created_by_me: remote.created_by_me,
     created_at: remote.created_at,
@@ -252,7 +254,14 @@ async function addFiles(ownerKind: 'record' | 'response', ownerKey: string, answ
   set({ files: { ...state.files, ...entries } });
 }
 
-export async function saveRecord(input: { key?: string; trackable_object_id: number; answers: Answers; files: NewFile[] }) {
+export async function saveRecord(input: {
+  key?: string;
+  trackable_object_id: number;
+  answers: Answers;
+  files: NewFile[];
+  visit_key?: string;
+  worksite_id?: string;
+}) {
   const now = new Date().toISOString();
   const existing = input.key ? state.records[input.key] : undefined;
   const key = existing?.key ?? randomUUID();
@@ -263,6 +272,8 @@ export async function saveRecord(input: { key?: string; trackable_object_id: num
         id: null,
         trackable_object_id: input.trackable_object_id,
         answers: input.answers,
+        visit_key: input.visit_key,
+        worksite_id: input.worksite_id,
         version: 0,
         created_by_me: true,
         created_at: now,
@@ -284,6 +295,7 @@ export async function saveResponse(input: {
   record_key: string | null;
   answers: Answers;
   files: NewFile[];
+  visit_key?: string;
 }) {
   const now = new Date().toISOString();
   const existing = input.key ? state.responses[input.key] : undefined;
@@ -296,6 +308,7 @@ export async function saveResponse(input: {
         follow_up_event_id: input.follow_up_event_id,
         record_key: input.record_key,
         answers: input.answers,
+        visit_key: input.visit_key,
         version: 0,
         created_by_me: true,
         created_at: now,

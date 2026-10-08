@@ -8,7 +8,18 @@ const KEY = 'current-visit.v1';
 
 export type CurrentVisit = {
   localId: string;
-  worksite: { id: string; name: string; village: string; has_coordinate: boolean; is_high_risk: boolean };
+  worksite: {
+    id: string;
+    name: string;
+    village: string;
+    has_coordinate: boolean;
+    is_high_risk: boolean;
+    /** Sub-project record describing the site (server id / client uuid), if any. */
+    record_id?: number | null;
+    record_client_uuid?: string | null;
+  };
+  /** The check-in's idempotency key: forms saved during the visit carry it (server links them). */
+  checkinKey?: string;
   /** Device time, for display only. The server records its own time. */
   arrivedAt: string;
   serverArrivedAt?: string;

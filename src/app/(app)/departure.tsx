@@ -4,11 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
-import { Banner, Button, Card, Header, Screen, Stat, Txt } from '@/components/ui';
+import { Banner, Button, Card, Field, Header, Screen, Stat, Txt } from '@/components/ui';
 import { formatDuration, formatTime, t } from '@/i18n';
 import { api, ApiError, type NearbyWorksite, type Visit } from '@/lib/api';
 import { setCurrentVisit, useCurrentVisit } from '@/lib/current-visit';
 import { arrivalParams } from '@/lib/check-in';
+import { useForms } from '@/lib/forms/store';
+import { visitNeedsForm } from '@/lib/forms/visit';
 import { getFix, type Fix } from '@/lib/location';
 import { isVisit, submit } from '@/lib/queue';
 import { clockEvidence } from '@/lib/trusted-clock';
@@ -21,6 +23,11 @@ export default function DepartureScreen() {
   const [next, setNext] = useState<NearbyWorksite | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [leaving] = useState(() => new Date());
+  const forms = useForms((state) => state);
+  // Sub-project sites: at least one form per visit (Brice, 8 Oct). Check-out stays possible: the
+  // agent who cannot fill it says why and the visit goes to review.
+  const [cannotFill, setCannotFill] = useState(false);
+  const [formNote, setFormNote] = useState('');
 
   useEffect(() => {
     (async () => {
@@ -39,6 +46,8 @@ export default function DepartureScreen() {
   const arrived = visit.serverArrivedAt ?? visit.arrivedAt;
   const onSiteSeconds = Math.floor((leaving.getTime() - new Date(arrived).getTime()) / 1000);
   const unverified = visit.state === 'unverified';
+  const needsForm = forms.ready && visitNeedsForm(visit, forms);
+  const blocked = needsForm && (!cannotFill || !formNote.trim());
 
   async function confirm(then?: NearbyWorksite) {
     setSubmitting(true);
@@ -54,6 +63,7 @@ export default function DepartureScreen() {
         accuracy_m: fix?.accuracy_m ?? null,
         idempotency_key: idempotencyKey,
         clock,
+        form_missing_note: needsForm ? formNote.trim() : undefined,
       },
     });
     const result = !outcome.queued && isVisit(outcome.result) ? outcome.result : null;
@@ -74,7 +84,33 @@ export default function DepartureScreen() {
   return (
     <Screen
       header={<Header title={t('departure.title', { worksite: visit.worksite.name })} subtitle={t('departure.subtitle')} />}
-      footer={<Button title={t('departure.confirm')} onPress={() => confirm()} loading={submitting} disabled={fix === undefined} />}>
+      footer={
+        <Button
+          title={t('departure.confirm')}
+          onPress={() => confirm()}
+          loading={submitting}
+          disabled={fix === undefined || blocked}
+        />
+      }>
+      {needsForm ? (
+        <Card>
+          <Banner toneName="warn" icon="form" body={t('visitForm.missing')} />
+          {!cannotFill ? (
+            <>
+              <Button title={t('visitForm.fillNow')} icon="form" onPress={() => router.back()} />
+              <Button title={t('visitForm.cannotFill')} variant="link" onPress={() => setCannotFill(true)} />
+            </>
+          ) : (
+            <Field
+              label={t('visitForm.whyNot')}
+              hint={t('visitForm.whyNotHint')}
+              multiline
+              value={formNote}
+              onChangeText={setFormNote}
+            />
+          )}
+        </Card>
+      ) : null}
       <Card>
         <Txt variant="label">{t('departure.summary')}</Txt>
         <View style={styles.times}>
@@ -110,9 +146,15 @@ export default function DepartureScreen() {
       </Card>
 
       <Banner
-        toneName={unverified ? 'warn' : 'primary'}
-        icon={unverified ? 'warning' : 'info'}
-        body={unverified ? t('departure.staysUnverified') : t('departure.becomesVerified')}
+        toneName={unverified || needsForm ? 'warn' : 'primary'}
+        icon={unverified || needsForm ? 'warning' : 'info'}
+        body={
+          unverified
+            ? t('departure.staysUnverified')
+            : needsForm
+              ? t('visitForm.goesToReview')
+              : t('departure.becomesVerified')
+        }
       />
 
       {next ? (
@@ -128,7 +170,7 @@ export default function DepartureScreen() {
             title={t('departure.checkInNext')}
             variant="link"
             onPress={() => confirm(next)}
-            disabled={submitting || fix === undefined}
+            disabled={submitting || fix === undefined || blocked}
           />
         </View>
       ) : null}

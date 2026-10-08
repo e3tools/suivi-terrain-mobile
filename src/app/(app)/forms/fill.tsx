@@ -12,7 +12,15 @@ import { getState, saveRecord, saveResponse, useForms } from '@/lib/forms/store'
 import { syncNow } from '@/lib/forms/sync';
 import type { Answers } from '@/lib/forms/types';
 
-type Params = { kind: 'record' | 'response'; template: string; key?: string; record?: string };
+type Params = {
+  kind: 'record' | 'response';
+  template: string;
+  key?: string;
+  record?: string;
+  /** Filled during a worksite visit: its check-in key, and the visited site (form 1). */
+  visit?: string;
+  worksite?: string;
+};
 
 function serverErrors(errors: Record<string, string[]> | undefined): Record<string, FieldError> {
   const out: Record<string, FieldError> = {};
@@ -89,12 +97,26 @@ function FillForm() {
       const clean = visibleAnswers(fields, answers, parent);
       const files = Object.entries(photos).map(([field_name, uri]) => ({ field_name, uri }));
       if (isRecord) {
-        const key = await saveRecord({ key: existing?.key, trackable_object_id: templateId, answers: clean, files });
+        const key = await saveRecord({
+          key: existing?.key,
+          trackable_object_id: templateId,
+          answers: clean,
+          files,
+          visit_key: params.visit,
+          worksite_id: params.worksite,
+        });
         void syncNow();
-        if (existing && router.canGoBack()) router.back();
+        if ((existing || params.visit) && router.canGoBack()) router.back();
         else router.replace({ pathname: '/forms/record/[key]', params: { key } });
       } else {
-        await saveResponse({ key: existing?.key, follow_up_event_id: templateId, record_key: recordKey, answers: clean, files });
+        await saveResponse({
+          key: existing?.key,
+          follow_up_event_id: templateId,
+          record_key: recordKey,
+          answers: clean,
+          files,
+          visit_key: params.visit,
+        });
         void syncNow();
         if (router.canGoBack()) router.back();
         else if (recordKey) router.replace({ pathname: '/forms/record/[key]', params: { key: recordKey } });

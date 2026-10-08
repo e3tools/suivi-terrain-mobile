@@ -49,6 +49,7 @@ export async function performCheckIn({
   fix: Fix | null;
   photoUri: string;
 }): Promise<Visit | null> {
+  const checkinKey = Crypto.randomUUID();
   const outcome = await submit<Visit | ApiError>({
     kind: 'check_in',
     localId,
@@ -58,7 +59,7 @@ export async function performCheckIn({
       lng: fix?.lng ?? null,
       accuracy_m: fix?.accuracy_m ?? null,
       is_mock_location: fix?.mocked ?? false,
-      idempotency_key: Crypto.randomUUID(),
+      idempotency_key: checkinKey,
       // When the agent tapped, provable by the server if this reaches it late (trusted clock).
       clock: await clockEvidence(),
     },
@@ -71,6 +72,7 @@ export async function performCheckIn({
   await setCurrentVisit({
     localId,
     worksite,
+    checkinKey,
     arrivedAt: new Date().toISOString(),
     serverArrivedAt: visit?.checked_in_at,
     state: visit?.state,
@@ -93,6 +95,8 @@ export function arrivalParams(worksite: {
   my_visits_today?: number;
   my_last_visit_at?: string | null;
   my_last_visit_state?: string | null;
+  record_id?: number | null;
+  record_client_uuid?: string | null;
 }) {
   return {
     worksiteId: worksite.id,
@@ -105,5 +109,7 @@ export function arrivalParams(worksite: {
     tolerance: String(worksite.tolerance_m),
     todayAt: worksite.my_visits_today && worksite.my_last_visit_at ? worksite.my_last_visit_at : '',
     todayState: worksite.my_visits_today ? (worksite.my_last_visit_state ?? '') : '',
+    recordId: worksite.record_id != null ? String(worksite.record_id) : '',
+    recordUuid: worksite.record_client_uuid ?? '',
   };
 }

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
+import { VisitForms } from '@/components/visit-forms';
 import { Banner, Button, Choice, Field, Screen, Txt } from '@/components/ui';
 import { formatDuration, formatTime, t } from '@/i18n';
 import type { WorksProgress } from '@/lib/api';
@@ -103,6 +104,8 @@ export default function OnSiteScreen() {
           onPress={serverId ? () => router.push({ pathname: '/exception', params: { visitId: serverId } }) : undefined}
         />
       ) : null}
+
+      <VisitForms visit={visit} />
 
       <Txt variant="label">{t('onSite.status')}</Txt>
       <Txt style={styles.label}>{t('onSite.progress')}</Txt>

@@ -22,6 +22,8 @@ export default function ArrivalScreen() {
     tolerance?: string;
     todayAt?: string;
     todayState?: string;
+    recordId?: string;
+    recordUuid?: string;
   }>();
   const site =
     params.lat && params.lng ? { latitude: Number(params.lat), longitude: Number(params.lng) } : null;
@@ -31,6 +33,8 @@ export default function ArrivalScreen() {
     village: params.village,
     has_coordinate: params.hasCoordinate === '1',
     is_high_risk: params.highRisk === '1',
+    record_id: params.recordId ? Number(params.recordId) : null,
+    record_client_uuid: params.recordUuid || null,
   };
   const [localId] = useState(newLocalId);
   const photo = useCapturedPhoto();
