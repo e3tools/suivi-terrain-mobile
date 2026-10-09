@@ -1,22 +1,26 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AnswerList } from '@/components/forms/answer-list';
 import { RecordStatus } from '@/components/forms/record-status';
 import { Icon } from '@/components/icon';
-import { Button, Card, Centered, Header, Pill, Screen, SectionLabel, Txt } from '@/components/ui';
+import { Banner, Button, Card, Centered, Header, Pill, Screen, SectionLabel, Txt } from '@/components/ui';
 import { formatDate, formatTime, t } from '@/i18n';
 import { stageLabel, stageOf } from '@/lib/forms/lifecycle';
 import { followUpsFor, recordLabel, responsesFor } from '@/lib/forms/queries';
+import { checkInAtRecordSite } from '@/lib/forms/site-check-in';
 import { fieldsOf } from '@/lib/forms/schema';
 import { useForms } from '@/lib/forms/store';
 import { colors, radius, space } from '@/theme/tokens';
 
 /** One record: its answers, the follow-ups the agent can fill now, and those already saved. */
 export default function RecordScreen() {
-  const { key } = useLocalSearchParams<{ key: string }>();
+  const { key, notReady } = useLocalSearchParams<{ key: string; notReady?: string }>();
   const s = useForms((state) => state);
   const record = s.records[key];
+  const [checking, setChecking] = useState(false);
+  const [siteMissing, setSiteMissing] = useState(notReady === '1');
   if (!record) {
     return (
       <Screen header={<Header title={t('forms.title')} />}>
@@ -30,6 +34,16 @@ export default function RecordScreen() {
   const fields = type ? fieldsOf(type.schema) : [];
   const followUps = followUpsFor(record, s);
   const stage = stageOf(record, s);
+  // Sub-projects (Brice, 8 Oct): every form is linked to a visit, so new follow-ups are filled
+  // during a check-in at the site; the ones already saved can still be opened here.
+  const visitOnly = Boolean(type?.creates_worksite);
+
+  async function checkIn() {
+    setChecking(true);
+    const ok = await checkInAtRecordSite(record!.key);
+    setChecking(false);
+    setSiteMissing(!ok);
+  }
   const saved = responsesFor(record.key, null, s);
   const eventName = new Map(s.catalog.followUpEvents.map((e) => [e.id, e.name]));
 
@@ -42,6 +56,12 @@ export default function RecordScreen() {
   return (
     <Screen header={<Header title={recordLabel(record, s)} subtitle={type?.name} />}>
       <RecordStatus doc={record} />
+      {visitOnly ? (
+        <>
+          {siteMissing ? <Banner toneName="warn" icon="upload" body={t('forms.siteNotReady')} /> : null}
+          <Button title={t('forms.checkInHere')} icon="pin" loading={checking} onPress={checkIn} />
+        </>
+      ) : null}
       {stage ? (
         <View style={styles.stage}>
           <Txt variant="small">{t('forms.stage')}</Txt>
@@ -83,7 +103,11 @@ export default function RecordScreen() {
                 )}
                 {done ? <Pill toneName="good" icon="check" label={t('forms.done')} /> : null}
               </View>
-              {!locked && event.can_fill ? (
+              {visitOnly && !done ? (
+                <Txt variant="small" style={{ maxWidth: 140 }}>
+                  {t('forms.duringVisit')}
+                </Txt>
+              ) : !locked && event.can_fill ? (
                 done ? (
                   <Button title={t('forms.edit')} variant="secondary" onPress={() => openFill(event.id, existing.key)} />
                 ) : (

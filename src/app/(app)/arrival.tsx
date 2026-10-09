@@ -7,7 +7,8 @@ import { WorksiteMap } from '@/components/worksite-map';
 import { Banner, Button, Header, Screen } from '@/components/ui';
 import { formatTime, t } from '@/i18n';
 import { CheckInRejected, newLocalId, openCamera, performCheckIn, type WorksiteRef } from '@/lib/check-in';
-import { useCapturedPhoto } from '@/lib/current-visit';
+import { loadCurrentVisit, useCapturedPhoto } from '@/lib/current-visit';
+import { tagVisit } from '@/lib/forms/store';
 import { useLocationPreview } from '@/lib/use-location-preview';
 
 export default function ArrivalScreen() {
@@ -24,6 +25,8 @@ export default function ArrivalScreen() {
     todayState?: string;
     recordId?: string;
     recordUuid?: string;
+    /** A sub-project record just filled for this site: it counts as the visit's form. */
+    identifyRecord?: string;
   }>();
   const site =
     params.lat && params.lng ? { latitude: Number(params.lat), longitude: Number(params.lng) } : null;
@@ -48,6 +51,8 @@ export default function ArrivalScreen() {
     setError(null);
     try {
       await performCheckIn({ localId, worksite, fix: preview.fix, photoUri: photo });
+      const visit = await loadCurrentVisit();
+      if (params.identifyRecord && visit?.checkinKey) await tagVisit('record', params.identifyRecord, visit.checkinKey);
       router.replace('/on-site');
     } catch (e) {
       setError(e instanceof CheckInRejected ? t('common.unknownError') : t('common.networkError'));
@@ -86,6 +91,9 @@ export default function ArrivalScreen() {
         </>
       }>
       {error ? <Banner toneName="bad" icon="alert" body={error} /> : null}
+      {!worksite.has_coordinate ? (
+        <Banner toneName="warn" icon="pin" title={t('arrival.pendingTitle')} body={t('arrival.pendingBody')} />
+      ) : null}
       {params.todayAt ? (
         <Banner
           toneName="warn"

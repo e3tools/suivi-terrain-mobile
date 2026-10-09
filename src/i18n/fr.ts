@@ -130,6 +130,8 @@ export const fr = {
     locating: 'Localisation…',
     locationCaption:
       'Vérifié par rapport à la coordonnée du chantier, pas du village. L’heure du serveur est utilisée ; l’horloge du téléphone est ignorée.',
+    pendingTitle: 'Coordonnées en attente de validation',
+    pendingBody: 'Ce pointage sera enregistré comme non vérifié jusqu’à la validation de la position du site par votre superviseur. Prenez la photo et confirmez l’arrivée normalement.',
     noCoordinateCaption: 'Ce chantier n’a pas encore de coordonnée. Votre position sera enregistrée pour confirmation par l’administrateur.',
     photo: 'Photo d’arrivée',
     openCamera: 'Ouvrir l’appareil photo',
@@ -307,6 +309,9 @@ export const fr = {
     history: 'Suivis enregistrés',
     noFollowUps: 'Aucun suivi pour ce type de fiche.',
     noFollowUpsAtStage: 'Aucun formulaire à remplir à cette étape.',
+    checkInHere: 'Pointer sur ce site',
+    duringVisit: 'À remplir pendant une visite (pointage)',
+    siteNotReady: 'Le site sera disponible pour le pointage dès que la fiche sera envoyée (réseau nécessaire).',
     stage: 'Étape :',
     answers: 'Réponses',
     notFound: 'Cette fiche n’est plus sur le téléphone.',

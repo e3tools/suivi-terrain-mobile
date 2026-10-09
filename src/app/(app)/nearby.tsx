@@ -10,6 +10,8 @@ import { api, programmeConfig, type NearbyWorksite, type Village } from '@/lib/a
 import { CheckInRejected, newLocalId, openCamera, performCheckIn } from '@/lib/check-in';
 import { useCapturedPhoto } from '@/lib/current-visit';
 import { getFix, type Fix } from '@/lib/location';
+import { useForms } from '@/lib/forms/store';
+import { siteRecordType } from '@/lib/forms/visit';
 import { cached, nearbyOrCached } from '@/lib/offline-cache';
 import { colors, radius, space } from '@/theme/tokens';
 
@@ -66,6 +68,12 @@ export default function NearbyScreen() {
   }, [applyResult]);
 
   const site = sites.find((s) => s.id === selected);
+  // A new sub-project starts with its identification form (form 1), then the check-in there.
+  const subprojectType = useForms((s) => siteRecordType(s));
+  const choose = (id: string) =>
+    id === NEW && subprojectType
+      ? router.push({ pathname: '/forms/fill', params: { kind: 'record', template: String(subprojectType.id), then: 'checkin' } })
+      : setSelected(id);
 
   async function record() {
     if (!photo || !selected) return;
@@ -137,7 +145,7 @@ export default function NearbyScreen() {
               key={id}
               accessibilityRole="radio"
               accessibilityState={{ selected: isSelected }}
-              onPress={() => setSelected(id)}
+              onPress={() => choose(id)}
               style={[styles.option, index > 0 && styles.divider]}>
               <View style={[styles.radio, isSelected && styles.radioOn]}>
                 {isSelected ? <View style={styles.radioDot} /> : null}

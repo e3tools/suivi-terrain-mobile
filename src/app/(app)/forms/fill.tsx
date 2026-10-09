@@ -9,6 +9,7 @@ import { takeFormPhoto } from '@/lib/forms/capture';
 import { localPhotosOf, parentAnswers, recordLabel, remotePhotosOf } from '@/lib/forms/queries';
 import { ATTACHMENT, fieldsOf, validate, visibleAnswers, type FieldError } from '@/lib/forms/schema';
 import { getState, saveRecord, saveResponse, useForms } from '@/lib/forms/store';
+import { checkInAtRecordSite } from '@/lib/forms/site-check-in';
 import { syncNow } from '@/lib/forms/sync';
 import type { Answers } from '@/lib/forms/types';
 
@@ -20,6 +21,8 @@ type Params = {
   /** Filled during a worksite visit: its check-in key, and the visited site (form 1). */
   visit?: string;
   worksite?: string;
+  /** "checkin": a new sub-project from the check-in screen; once saved, check in at its site. */
+  then?: string;
 };
 
 function serverErrors(errors: Record<string, string[]> | undefined): Record<string, FieldError> {
@@ -105,6 +108,12 @@ function FillForm() {
           visit_key: params.visit,
           worksite_id: params.worksite,
         });
+        if (params.then === 'checkin' && !existing) {
+          // Straight to the check-in at the new site; without signal, the record screen says why not yet.
+          if (await checkInAtRecordSite(key, true)) return;
+          router.replace({ pathname: '/forms/record/[key]', params: { key, notReady: '1' } });
+          return;
+        }
         void syncNow();
         if ((existing || params.visit) && router.canGoBack()) router.back();
         else router.replace({ pathname: '/forms/record/[key]', params: { key } });

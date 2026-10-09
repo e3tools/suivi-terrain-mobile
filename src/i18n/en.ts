@@ -131,6 +131,8 @@ export const en: Dictionary = {
     locating: 'Locating…',
     locationCaption:
       'Checked against the worksite coordinate, not the village. Server time is used; the device clock is ignored.',
+    pendingTitle: 'Coordinates pending validation',
+    pendingBody: 'This check-in will be recorded as not verified until your supervisor validates the site position. Take the photo and confirm your arrival as usual.',
     noCoordinateCaption: 'This worksite has no coordinate yet. Your position is recorded for admin confirmation.',
     photo: 'Arrival photo',
     openCamera: 'Open camera',
@@ -308,6 +310,9 @@ export const en: Dictionary = {
     history: 'Saved follow-ups',
     noFollowUps: 'No follow-ups for this kind of record.',
     noFollowUpsAtStage: 'No form to fill at this stage.',
+    checkInHere: 'Check in at this site',
+    duringVisit: 'Filled during a visit (check-in)',
+    siteNotReady: 'The site will be available for check-in as soon as the record is sent (needs a connection).',
     stage: 'Stage:',
     answers: 'Answers',
     notFound: 'This record is no longer on the phone.',

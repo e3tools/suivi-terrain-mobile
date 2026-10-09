@@ -133,6 +133,8 @@ export const es: Dictionary = {
     locating: 'Localizando…',
     locationCaption:
       'Se comprueba respecto a la coordenada de la obra, no de la localidad. Se usa la hora del servidor; el reloj del teléfono se ignora.',
+    pendingTitle: 'Coordenadas pendientes de validación',
+    pendingBody: 'Este registro quedará como no verificado hasta que su supervisor valide la posición del sitio. Tome la foto y confirme la llegada como siempre.',
     noCoordinateCaption:
       'Esta obra aún no tiene coordenada. Su posición se registrará para que el administrador la confirme.',
     photo: 'Foto de llegada',
@@ -314,6 +316,9 @@ export const es: Dictionary = {
     history: 'Seguimientos guardados',
     noFollowUps: 'No hay seguimientos para este tipo de ficha.',
     noFollowUpsAtStage: 'No hay formularios que llenar en esta etapa.',
+    checkInHere: 'Registrar llegada en este sitio',
+    duringVisit: 'Se llena durante una visita (registro)',
+    siteNotReady: 'El sitio estará disponible para registrar llegada en cuanto se envíe la ficha (necesita conexión).',
     stage: 'Etapa:',
     answers: 'Respuestas',
     notFound: 'Esta ficha ya no está en el teléfono.',

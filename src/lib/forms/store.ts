@@ -324,6 +324,16 @@ export async function saveResponse(input: {
   return key;
 }
 
+/** Mark a record or response as filled during a visit, on the phone only (the server links it at check-in). */
+export async function tagVisit(kind: 'record' | 'response', key: string, visitKey: string) {
+  const collection = kind === 'record' ? 'records' : 'responses';
+  const doc = (state[collection] as Record<string, LocalRecord | LocalResponse>)[key];
+  if (!doc || doc.visit_key) return;
+  const next = { ...doc, visit_key: visitKey };
+  await db.putDocs(collection, { [key]: next });
+  set({ [collection]: { ...state[collection], [key]: next } } as Partial<FormsState>);
+}
+
 // --- outcomes of a push -----------------------------------------------------------------------
 
 export async function finishOp(op: OutboxOp, outcome: { id: number; version: number } | { attention: Attention }) {
