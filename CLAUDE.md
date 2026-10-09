@@ -35,6 +35,10 @@ native module `modules/trusted-clock`).
   until one is saved, or the agent gives a reason (`form_missing_note` → review).
 - Worksites carry `record_id` / `record_client_uuid` (the sub-project record), passed through
   `arrivalParams` and `nearby.tsx` into `CurrentVisit.worksite`.
+- `src/lib/forms/site-check-in.ts`: check in at a record's site (syncs, then finds the site in
+  `/me/worksites/`). Used by "Nouveau sous-projet" (form 1 with `then=checkin`) and the record
+  screen's "Pointer sur ce site". On sub-project records the Formulaires tab does not offer new
+  follow-ups: they are filled during a visit (decided 2026-10-09).
 
 ## MIS forms (offline-first, `src/lib/forms/`)
 
