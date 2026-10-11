@@ -5,8 +5,9 @@
  */
 import { router } from 'expo-router';
 
-import { api, type Worksite } from '@/lib/api';
+import type { Worksite } from '@/lib/api';
 import { arrivalParams } from '@/lib/check-in';
+import { myWorksitesCached } from '@/lib/offline-cache';
 
 import { getState } from './store';
 import { syncNow } from './sync';
@@ -15,7 +16,10 @@ export async function siteForRecord(recordKey: string): Promise<Worksite | null>
   await syncNow().catch(() => undefined);
   const record = getState().records[recordKey];
   if (!record || record.id === null) return null;
-  const sites = await api.myWorksites().catch(() => [] as Worksite[]);
+  // Also refreshes the copy kept on the phone, so the new site is there offline later.
+  const sites = await myWorksitesCached()
+    .then((r) => r.data)
+    .catch(() => [] as Worksite[]);
   return sites.find((w) => w.record_id === record.id || w.record_client_uuid === recordKey) ?? null;
 }
 

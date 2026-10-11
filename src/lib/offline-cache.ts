@@ -55,17 +55,19 @@ function distanceM(lat1: number, lng1: number, lat2: number, lng2: number) {
 }
 
 function fromCache(sites: Worksite[], lat: number, lng: number, radius: number): NearbyWorksite[] {
-  return sites
+  // The rotation check needs the server; offline, don't warn on a guess.
+  const offline = { my_recent_visit_on: null, rotation_repeat: false };
+  const mapped = sites
     .filter((w) => w.latitude !== null && w.longitude !== null)
-    .map((w) => ({
-      ...w,
-      distance_m: distanceM(lat, lng, w.latitude!, w.longitude!),
-      // The rotation check needs the server; offline, don't warn on a guess.
-      my_recent_visit_on: null,
-      rotation_repeat: false,
-    }))
+    .map((w) => ({ ...w, ...offline, distance_m: distanceM(lat, lng, w.latitude!, w.longitude!) }))
     .filter((w) => w.distance_m <= radius)
     .sort((a, b) => a.distance_m - b.distance_m);
+  // My sites without a confirmed position (new sub-projects) cannot be placed, but must stay
+  // selectable, as the server lists them (field test, 9 Oct).
+  const unmapped = sites
+    .filter((w) => w.latitude === null || w.longitude === null)
+    .map((w) => ({ ...w, ...offline, distance_m: null }));
+  return [...mapped, ...unmapped];
 }
 
 /** Worksites near a position: from the server, or estimated from my saved worksites when offline. */

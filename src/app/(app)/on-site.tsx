@@ -9,6 +9,8 @@ import { Banner, Button, Choice, Field, Screen, Txt } from '@/components/ui';
 import { formatDuration, formatTime, t } from '@/i18n';
 import type { WorksProgress } from '@/lib/api';
 import { updateCurrentVisit, useCurrentVisit } from '@/lib/current-visit';
+import { useForms } from '@/lib/forms/store';
+import { siteRecordType } from '@/lib/forms/visit';
 import { serverIdFor, submit } from '@/lib/queue';
 import { colors, space } from '@/theme/tokens';
 
@@ -29,6 +31,7 @@ export default function OnSiteScreen() {
   const [issueDescription, setIssueDescription] = useState(visit?.status?.issue_description ?? '');
   const [note, setNote] = useState(visit?.status?.note ?? '');
   const [submitting, setSubmitting] = useState(false);
+  const recordType = useForms((s) => (s.ready ? siteRecordType(s) : undefined));
 
   if (!visit) {
     return (
@@ -39,11 +42,18 @@ export default function OnSiteScreen() {
   }
 
   const serverId = serverIdFor(visit.localId);
+  // Sub-project visits: progress and problems are asked in the visit's form (F2), so the
+  // separate status questions are not asked twice (field test, 9 Oct).
+  const formVisit = Boolean(visit.checkinKey && recordType);
   // A reported problem needs a description (field test, Cotonou).
   const missingDescription = issue === 'yes' && !issueDescription.trim();
   const unverified = visit.state === 'unverified';
 
   async function submitStatus() {
+    if (formVisit) {
+      router.push('/departure');
+      return;
+    }
     setSubmitting(true);
     const status = {
       works_progress: progress,
@@ -91,7 +101,7 @@ export default function OnSiteScreen() {
           variant="dark"
           icon="logout"
           loading={submitting}
-          disabled={missingDescription}
+          disabled={!formVisit && missingDescription}
           onPress={submitStatus}
         />
       }>
@@ -107,36 +117,40 @@ export default function OnSiteScreen() {
 
       <VisitForms visit={visit} />
 
-      <Txt variant="label">{t('onSite.status')}</Txt>
-      <Txt style={styles.label}>{t('onSite.progress')}</Txt>
-      <Choice
-        options={(['on_schedule', 'minor_delay', 'stopped'] as const).map((value) => ({
-          value,
-          label: t(`onSite.progressOptions.${value}`),
-        }))}
-        value={progress}
-        onChange={setProgress}
-      />
-      <Txt style={styles.label}>{t('onSite.issue')}</Txt>
-      <Choice
-        columns
-        options={[
-          { value: 'no', label: t('onSite.no') },
-          { value: 'yes', label: t('onSite.yes') },
-        ]}
-        value={issue}
-        onChange={setIssue}
-      />
-      {issue === 'yes' ? (
-        <Field
-          label={t('onSite.issueDescription')}
-          hint={t('onSite.issueDescriptionHint')}
-          multiline
-          value={issueDescription}
-          onChangeText={setIssueDescription}
-        />
-      ) : null}
-      <Field label={t('onSite.note')} hint={t('common.optional')} multiline value={note} onChangeText={setNote} />
+      {formVisit ? null : (
+        <>
+          <Txt variant="label">{t('onSite.status')}</Txt>
+          <Txt style={styles.label}>{t('onSite.progress')}</Txt>
+          <Choice
+            options={(['on_schedule', 'minor_delay', 'stopped'] as const).map((value) => ({
+              value,
+              label: t(`onSite.progressOptions.${value}`),
+            }))}
+            value={progress}
+            onChange={setProgress}
+          />
+          <Txt style={styles.label}>{t('onSite.issue')}</Txt>
+          <Choice
+            columns
+            options={[
+              { value: 'no', label: t('onSite.no') },
+              { value: 'yes', label: t('onSite.yes') },
+            ]}
+            value={issue}
+            onChange={setIssue}
+          />
+          {issue === 'yes' ? (
+            <Field
+              label={t('onSite.issueDescription')}
+              hint={t('onSite.issueDescriptionHint')}
+              multiline
+              value={issueDescription}
+              onChangeText={setIssueDescription}
+            />
+          ) : null}
+          <Field label={t('onSite.note')} hint={t('common.optional')} multiline value={note} onChangeText={setNote} />
+        </>
+      )}
       <Banner toneName="warn" icon="clock" body={t('onSite.autoCloseNotice')} />
     </Screen>
   );
