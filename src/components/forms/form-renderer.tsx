@@ -325,6 +325,7 @@ function UnitField({ field, value, set, catalog }: WidgetProps) {
   const [open, setOpen] = useState(false);
   const restricted = field.validators.administrative_level_restriction === 'true';
   const maxOrder = field.validators.max_admin_level_order ? Number(field.validators.max_admin_level_order) : null;
+  const minOrder = field.validators.min_admin_level_order ? Number(field.validators.min_admin_level_order) : null;
   const unit = catalog.units.find((u) => u.id === value);
   return (
     <>
@@ -344,6 +345,7 @@ function UnitField({ field, value, set, catalog }: WidgetProps) {
         units={catalog.units}
         allowedIds={restricted ? new Set(catalog.myUnitIds) : null}
         maxOrder={maxOrder}
+        minOrder={minOrder}
         selected={typeof value === 'number' ? value : null}
         onSelect={set}
         onClose={() => setOpen(false)}

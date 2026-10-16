@@ -1,5 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { api, type Visit } from '@/lib/api';
 import { loadCurrentVisit, setCurrentVisit } from '@/lib/current-visit';
@@ -65,6 +66,12 @@ export function useFocusRefresh(load: () => Promise<void>) {
   useFocusEffect(
     useCallback(() => {
       run();
+      // Also when the app comes back to the foreground on this screen: a supervisor may have
+      // confirmed a site's position meanwhile (field test, 15 Oct: no circle until a restart).
+      const subscription = AppState.addEventListener('change', (state) => {
+        if (state === 'active') run();
+      });
+      return () => subscription.remove();
     }, [run]),
   );
   return { loading, error, reload: run };

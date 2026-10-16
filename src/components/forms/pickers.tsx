@@ -87,6 +87,7 @@ export function UnitPicker({
   units,
   allowedIds,
   maxOrder,
+  minOrder = null,
   selected,
   onSelect,
   onClose,
@@ -96,12 +97,16 @@ export function UnitPicker({
   /** When set, only these units can be chosen (restricted to the agent's own units). */
   allowedIds: Set<number> | null;
   maxOrder: number | null;
+  /** Only units at least this deep can be chosen (e.g. a village, not its region); shallower ones are only browsed. */
+  minOrder?: number | null;
   selected: number | null;
   onSelect: (id: number) => void;
   onClose: () => void;
 }) {
   const byId = useMemo(() => new Map(units.map((u) => [u.id, u])), [units]);
-  const usable = (u: Unit) => (allowedIds ? allowedIds.has(u.id) : maxOrder === null || u.level_order <= maxOrder);
+  const usable = (u: Unit) =>
+    (minOrder === null || u.level_order >= minOrder) &&
+    (allowedIds ? allowedIds.has(u.id) : maxOrder === null || u.level_order <= maxOrder);
   const [parent, setParent] = useState<number | null>(null);
 
   // Top of the tree: units whose parent is unknown here (roots, or the top of the allowed subtree).
