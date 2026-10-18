@@ -39,6 +39,13 @@ native module `modules/trusted-clock`).
   `/me/worksites/`). Used by "Nouveau sous-projet" (form 1 with `then=checkin`) and the record
   screen's "Pointer sur ce site". On sub-project records the Formulaires tab does not offer new
   follow-ups: they are filled during a visit (decided 2026-10-09).
+- On sub-project visits `on-site.tsx` skips the "État du chantier" status questions (F2 covers
+  them) and goes straight to departure.
+- Administrative-level fields honour `min_admin_level_order` (`UnitPicker` `minOrder`): form 1
+  accepts a village only. The village's zone and radius show under the picker.
+- Offline, `offline-cache.ts` keeps my sites without a confirmed position in the nearby list
+  (unranked). `useFocusRefresh` also reloads when the app returns to the foreground, so a position
+  confirmed on the dashboard shows its circle without a restart.
 
 ## MIS forms (offline-first, `src/lib/forms/`)
 
