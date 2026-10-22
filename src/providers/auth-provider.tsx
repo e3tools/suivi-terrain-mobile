@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 
 import { setProfileLocale, t } from '@/i18n';
 import { api, ApiError, hasSession, type User } from '@/lib/api';
+import { API_URL } from '@/lib/config';
 import { setCurrentVisit } from '@/lib/current-visit';
 import { clearOfflineCache } from '@/lib/offline-cache';
 import { initForms, resetForms, unsentCount } from '@/lib/forms/store';
@@ -11,6 +12,9 @@ import { clearQueue, flush, loadQueue, pendingCount } from '@/lib/queue';
 import * as storage from '@/lib/secure-storage';
 
 const USER_KEY = 'auth.user';
+// The server this phone signed in to. A build pointing at another server (demo → production)
+// starts signed out with the local data cleared, so nothing from one server reaches the other.
+const SERVER_KEY = 'auth.server';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -70,6 +74,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     (async () => {
       await loadQueue();
+      const server = await storage.getItem(SERVER_KEY);
+      if (server !== API_URL) {
+        if (await hasSession()) await forceSignOut();
+        await storage.setItem(SERVER_KEY, API_URL);
+      }
       if (!(await hasSession())) {
         setStatus('signedOut');
         return;
@@ -84,7 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       refreshUser().catch(() => undefined);
       flush().catch(() => undefined);
     })();
-  }, [refreshUser]);
+  }, [forceSignOut, refreshUser]);
 
   const signIn = useCallback(
     async (username: string, password: string) => {

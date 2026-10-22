@@ -14,10 +14,20 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://e3mis-demo.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://mis.coso.gouv.bj"
       }
     },
     "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://mis.coso.gouv.bj",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "armeabi-v7a,arm64-v8a"
+      }
+    },
+    "demo-preview": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"
