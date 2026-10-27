@@ -2,9 +2,10 @@ import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, View } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
+import { EnvironmentBand, IS_DEMO } from '@/components/environment-band';
 import { loadLocale, useLocale } from '@/i18n';
 import { flush } from '@/lib/queue';
 import { refreshClockAnchor } from '@/lib/trusted-clock';
@@ -55,11 +56,14 @@ export default function RootLayout() {
   return (
     <KeyboardProvider>
       <ThemeProvider value={theme}>
-        <StatusBar style="dark" />
-        <AuthProvider>
-          {/* Keyed on the language so every screen re-renders its strings when it changes. */}
-          <RootNavigator key={locale} />
-        </AuthProvider>
+        <StatusBar style={IS_DEMO ? 'light' : 'dark'} />
+        <View style={{ flex: 1 }}>
+          <EnvironmentBand key={`band-${locale}`} />
+          <AuthProvider>
+            {/* Keyed on the language so every screen re-renders its strings when it changes. */}
+            <RootNavigator key={locale} />
+          </AuthProvider>
+        </View>
       </ThemeProvider>
     </KeyboardProvider>
   );

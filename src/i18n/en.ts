@@ -20,6 +20,7 @@ export const en: Dictionary = {
     unknownError: 'Something went wrong. Try again.',
   },
   tabs: { visits: 'Visits', forms: 'Forms', history: 'History' },
+  environment: { demo: 'DEMO · test data · demo server' },
   language: {
     label: 'Language',
     fr: 'Français',

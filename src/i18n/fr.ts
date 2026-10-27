@@ -18,6 +18,7 @@ export const fr = {
     unknownError: 'Une erreur est survenue. Réessayez.',
   },
   tabs: { visits: 'Visites', forms: 'Formulaires', history: 'Historique' },
+  environment: { demo: 'DÉMO · données de test · serveur de démonstration' },
   language: {
     label: 'Langue',
     fr: 'Français',

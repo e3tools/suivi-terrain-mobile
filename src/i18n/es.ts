@@ -20,6 +20,7 @@ export const es: Dictionary = {
     unknownError: 'Se produjo un error. Inténtelo de nuevo.',
   },
   tabs: { visits: 'Visitas', forms: 'Formularios', history: 'Historial' },
+  environment: { demo: 'DEMO · datos de prueba · servidor de demostración' },
   language: {
     label: 'Idioma',
     fr: 'Français',
