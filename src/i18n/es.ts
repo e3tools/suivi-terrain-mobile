@@ -53,7 +53,7 @@ export const es: Dictionary = {
     pending: { one: '{{count}} pendiente', other: '{{count}} pendientes' },
     detailsTitle: 'Envíos pendientes',
     lastError: 'Último error',
-    kinds: { check_in: 'Llegada', photo: 'Foto de llegada', status: 'Estado de la obra', check_out: 'Salida', reason: 'Motivo' },
+    kinds: { check_in: 'Llegada', photo: 'Foto de llegada', status: 'Estado de la obra', check_out: 'Salida', reason: 'Motivo', cancel: 'Anulación de visita' },
     signOutPendingTitle: 'Hay envíos pendientes',
     signOutPendingBody:
       '{{count}} envío(s) aún no han llegado al servidor. Si cierra sesión ahora, se perderán.',
@@ -184,6 +184,18 @@ export const es: Dictionary = {
     needsReason: 'Esta visita no está verificada ({{reason}}). No cuenta como perdida: añada un motivo.',
     addReason: 'Añadir un motivo',
     submit: 'Enviar y registrar la salida',
+    cancel: '¿Sitio equivocado? Anular esta visita',
+  },
+  cancelVisit: {
+    title: 'Anular la visita',
+    subtitle: '{{worksite}} · llegada {{time}}',
+    explain:
+      'Úselo solo si registró la llegada en el sitio equivocado. La visita se anula y no cuenta, pero su SC la sigue viendo con su explicación.',
+    reason: '¿Por qué anular?',
+    reasonHint: 'Por ejemplo: «Elegí el sitio equivocado en la lista.» Obligatorio.',
+    confirm: 'Anular la visita',
+    keep: 'Mantener la visita',
+    queued: 'La anulación se enviará en cuanto vuelva la red.',
   },
   departure: {
     title: 'Salida — {{worksite}}',
@@ -236,7 +248,7 @@ export const es: Dictionary = {
       'La visita se registrará con la foto y la hora del servidor y se enviará a revisión. No cuenta como perdida.',
     recordAndSend: 'Registrar y enviar a revisión',
   },
-  visitState: { in_progress: 'En curso', verified: 'Verificada', unverified: 'No verificada', missed: 'Perdida' },
+  visitState: { in_progress: 'En curso', verified: 'Verificada', unverified: 'No verificada', missed: 'Perdida', cancelled: 'Anulada' },
   history: {
     title: 'Mis visitas',
     subtitle: { one: '{{count}} visita registrada', other: '{{count}} visitas registradas' },
@@ -357,6 +369,7 @@ export const es: Dictionary = {
       dateMin: 'No antes del {{date}}',
       dateMax: 'No después del {{date}}',
       notBefore: 'No antes de «{{label}}»',
+      notAbove: 'No más que «{{label}}»',
     },
     attention: {
       title: 'Registros por revisar',

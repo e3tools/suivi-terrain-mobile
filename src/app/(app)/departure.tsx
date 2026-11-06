@@ -36,7 +36,7 @@ export default function DepartureScreen() {
       setFix(position);
       // The cheapest way to raise per-trip coverage without nagging (UX flows, screen 4).
       if (position && visit) {
-        const nearby = await api.nearby(position.lat, position.lng, 5000, visit.worksite.id).catch(() => []);
+        const nearby = await api.nearby(position.lat, position.lng, 5000, visit.worksite.id.startsWith('record:') ? undefined : visit.worksite.id).catch(() => []);
         setNext(nearby.find((w) => w.distance_m != null) ?? null);
       }
     })();

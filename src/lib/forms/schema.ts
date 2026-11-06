@@ -203,6 +203,12 @@ export function validate(fields: FieldDef[], answers: Answers, parent: Answers):
         errors[field.name] = { key: 'forms.errors.notBefore', params: { label } };
       }
     }
+    // Not more than another answer, e.g. the women among the workers present (server: max_field).
+    const ceiling = v.max_field !== undefined ? String(v.max_field) : null;
+    if (ceiling && !errors[field.name] && !isEmpty(answers[ceiling]) && Number(value) > Number(answers[ceiling])) {
+      const label = fields.find((f) => f.name === ceiling)?.label ?? ceiling;
+      errors[field.name] = { key: 'forms.errors.notAbove', params: { label } };
+    }
   }
   return errors;
 }

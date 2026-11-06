@@ -53,7 +53,7 @@ export const en: Dictionary = {
     pending: { one: '{{count}} pending', other: '{{count}} pending' },
     detailsTitle: 'Pending submissions',
     lastError: 'Last error',
-    kinds: { check_in: 'Arrival', photo: 'Arrival photo', status: 'Worksite status', check_out: 'Departure', reason: 'Reason' },
+    kinds: { check_in: 'Arrival', photo: 'Arrival photo', status: 'Worksite status', check_out: 'Departure', reason: 'Reason', cancel: 'Visit cancellation' },
     signOutPendingTitle: 'Submissions are pending',
     signOutPendingBody: '{{count}} submission(s) have not reached the server yet. Signing out now will lose them.',
     signOutAnyway: 'Sign out anyway',
@@ -179,6 +179,18 @@ export const en: Dictionary = {
     needsReason: 'This visit is not verified ({{reason}}). It is not counted as missed: add a reason.',
     addReason: 'Add a reason',
     submit: 'Submit and check out',
+    cancel: 'Wrong site? Cancel this visit',
+  },
+  cancelVisit: {
+    title: 'Cancel the visit',
+    subtitle: '{{worksite}} · arrived {{time}}',
+    explain:
+      'Use this only if you checked in at the wrong site. The visit is cancelled and does not count, but your SC still sees it with your explanation.',
+    reason: 'Why cancel?',
+    reasonHint: 'For example: “I picked the wrong site in the list.” Required.',
+    confirm: 'Cancel the visit',
+    keep: 'Keep the visit',
+    queued: 'The cancellation will be sent as soon as the network is back.',
   },
   departure: {
     title: 'Departure — {{worksite}}',
@@ -230,7 +242,7 @@ export const en: Dictionary = {
       'The visit is recorded with the photo and server time, then sent for review. It is not counted as missed.',
     recordAndSend: 'Record and send for review',
   },
-  visitState: { in_progress: 'In progress', verified: 'Verified', unverified: 'Unverified', missed: 'Missed' },
+  visitState: { in_progress: 'In progress', verified: 'Verified', unverified: 'Unverified', missed: 'Missed', cancelled: 'Cancelled' },
   history: {
     title: 'My visits',
     subtitle: { one: '{{count}} visit recorded', other: '{{count}} visits recorded' },
@@ -351,6 +363,7 @@ export const en: Dictionary = {
       dateMin: 'Not before {{date}}',
       dateMax: 'Not after {{date}}',
       notBefore: 'Not before “{{label}}”',
+      notAbove: 'Not more than “{{label}}”',
     },
     attention: {
       title: 'Entries to review',

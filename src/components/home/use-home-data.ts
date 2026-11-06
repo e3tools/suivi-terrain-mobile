@@ -4,7 +4,7 @@ import { AppState } from 'react-native';
 
 import { api, type Visit } from '@/lib/api';
 import { loadCurrentVisit, setCurrentVisit } from '@/lib/current-visit';
-import { flush, linkVisit } from '@/lib/queue';
+import { cancelPendingFor, flush, linkVisit } from '@/lib/queue';
 
 /** Visits needing a reason, and resuming a visit that the server knows is still open. */
 export function useVisitStatus() {
@@ -16,7 +16,7 @@ export function useVisitStatus() {
     const [visits, open, local] = await Promise.all([api.myVisits(), api.openVisit(), loadCurrentVisit()]);
     setRecent(visits);
     setNeedingReason(visits.filter((v) => v.needs_reason && !(open && v.id === open.id)));
-    if (open && !local) {
+    if (open && !local && !cancelPendingFor(open.id)) {
       await linkVisit(open.id, open.id);
       await setCurrentVisit({
         localId: open.id,

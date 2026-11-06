@@ -51,7 +51,7 @@ export const fr = {
     pending: { one: '{{count}} en attente', other: '{{count}} en attente' },
     detailsTitle: 'Détail des envois en attente',
     lastError: 'Dernière erreur',
-    kinds: { check_in: 'Arrivée', photo: 'Photo d’arrivée', status: 'État du chantier', check_out: 'Départ', reason: 'Raison' },
+    kinds: { check_in: 'Arrivée', photo: 'Photo d’arrivée', status: 'État du chantier', check_out: 'Départ', reason: 'Raison', cancel: 'Annulation de visite' },
     signOutPendingTitle: 'Des envois sont en attente',
     signOutPendingBody:
       '{{count}} envoi(s) ne sont pas encore parvenus au serveur. Si vous vous déconnectez maintenant, ils seront perdus.',
@@ -178,6 +178,18 @@ export const fr = {
     needsReason: 'Cette visite n’est pas vérifiée ({{reason}}). Elle n’est pas comptée comme manquée : ajoutez une raison.',
     addReason: 'Ajouter une raison',
     submit: 'Envoyer et pointer le départ',
+    cancel: 'Mauvais site ? Annuler cette visite',
+  },
+  cancelVisit: {
+    title: 'Annuler la visite',
+    subtitle: '{{worksite}} · arrivée {{time}}',
+    explain:
+      'Utilisez ceci uniquement si vous avez pointé sur le mauvais site. La visite est annulée et ne compte pas, mais elle reste visible pour votre SC avec votre explication.',
+    reason: 'Pourquoi annuler ?',
+    reasonHint: 'Par exemple : « J’ai choisi le mauvais site dans la liste. » Obligatoire.',
+    confirm: 'Annuler la visite',
+    keep: 'Garder la visite',
+    queued: 'L’annulation sera envoyée dès que le réseau revient.',
   },
   departure: {
     title: 'Départ — {{worksite}}',
@@ -229,7 +241,7 @@ export const fr = {
       'La visite sera enregistrée avec la photo et l’heure du serveur, puis envoyée en revue. Elle n’est pas comptée comme manquée.',
     recordAndSend: 'Enregistrer et envoyer en revue',
   },
-  visitState: { in_progress: 'En cours', verified: 'Vérifiée', unverified: 'Non vérifiée', missed: 'Manquée' },
+  visitState: { in_progress: 'En cours', verified: 'Vérifiée', unverified: 'Non vérifiée', missed: 'Manquée', cancelled: 'Annulée' },
   history: {
     title: 'Mes visites',
     subtitle: { one: '{{count}} visite enregistrée', other: '{{count}} visites enregistrées' },
@@ -350,6 +362,7 @@ export const fr = {
       dateMin: 'Pas avant le {{date}}',
       dateMax: 'Pas après le {{date}}',
       notBefore: 'Pas avant « {{label}} »',
+      notAbove: 'Pas plus que « {{label}} »',
     },
     attention: {
       title: 'Saisies à revoir',

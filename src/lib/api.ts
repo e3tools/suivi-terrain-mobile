@@ -63,7 +63,7 @@ export type NearbyWorksite = Worksite & {
   rotation_repeat: boolean;
 };
 
-export type VisitState = 'in_progress' | 'verified' | 'unverified' | 'missed';
+export type VisitState = 'in_progress' | 'verified' | 'unverified' | 'missed' | 'cancelled';
 export type UnverifiedReason =
   | 'location_failed'
   | 'no_checkout'
@@ -108,6 +108,8 @@ export type Visit = {
   resolved_by: string | null;
   resolved_at: string | null;
   resolution_note: string | null;
+  cancelled_at?: string | null;
+  cancel_note?: string | null;
 };
 
 export type VisitPage = { count: number; limit: number; offset: number; results: Visit[] };
@@ -274,7 +276,9 @@ const post = <T>(path: string, body?: unknown) =>
   apiFetch<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
 
 export type CheckInPayload = {
-  worksite_id: string;
+  /** Omitted for a site just identified with form 1 (maybe offline): the record stands for it. */
+  worksite_id?: string;
+  record_client_uuid?: string;
   lat: number | null;
   lng: number | null;
   accuracy_m: number | null;
@@ -379,6 +383,7 @@ export const api = {
   checkOut: (visitId: string, body: CheckOutBody) => post<Visit>(`/visits/${visitId}/check-out/`, body),
   submitReason: (visitId: string, reason_code: ReasonCode, note?: string) =>
     post<Visit>(`/visits/${visitId}/reason/`, { reason_code, note }),
+  cancelVisit: (visitId: string, note: string) => post<Visit>(`/visits/${visitId}/cancel/`, { note }),
 };
 
 /** The worksite status sent during a visit (Story 2.5). `issue_description` is required by the app when an issue is reported. */

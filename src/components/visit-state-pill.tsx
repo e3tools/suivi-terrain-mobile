@@ -8,6 +8,7 @@ const LOOK: Record<VisitState, { tone: Tone; icon: IconName }> = {
   unverified: { tone: 'warn', icon: 'alert' },
   missed: { tone: 'bad', icon: 'warning' },
   in_progress: { tone: 'primary', icon: 'clock' },
+  cancelled: { tone: 'neutral', icon: 'close' },
 };
 
 /** Colour, icon and word together: status is never carried by colour alone. */

@@ -152,6 +152,8 @@ export default function OnSiteScreen() {
         </>
       )}
       <Banner toneName="warn" icon="clock" body={t('onSite.autoCloseNotice')} />
+      {/* Wrong site (Brice, 5 Nov 2026): cancel before check-out, with a reason. */}
+      <Button title={t('onSite.cancel')} variant="link" onPress={() => router.push('/cancel-visit')} />
     </Screen>
   );
 }

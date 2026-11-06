@@ -50,11 +50,13 @@ export async function performCheckIn({
   photoUri: string;
 }): Promise<Visit | null> {
   const checkinKey = Crypto.randomUUID();
+  // A site just identified with form 1 may not be on the server yet: its record stands for it.
+  const recordKey = worksite.id.startsWith('record:') ? worksite.id.slice('record:'.length) : null;
   const outcome = await submit<Visit | ApiError>({
     kind: 'check_in',
     localId,
     payload: {
-      worksite_id: worksite.id,
+      ...(recordKey ? { record_client_uuid: recordKey } : { worksite_id: worksite.id }),
       lat: fix?.lat ?? null,
       lng: fix?.lng ?? null,
       accuracy_m: fix?.accuracy_m ?? null,

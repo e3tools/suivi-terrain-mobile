@@ -12,6 +12,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
+import { syncNow as syncForms } from '@/lib/forms/sync';
 import { api, ApiError, NetworkError, type CheckInPayload, type CheckOutBody, type ReasonCode, type StatusBody, type Visit } from '@/lib/api';
 
 const STORAGE_KEY = 'queue.v1';
@@ -28,6 +29,7 @@ export type Op = Base &
         body: CheckOutBody;
       }
     | { kind: 'reason'; code: ReasonCode; note?: string }
+    | { kind: 'cancel'; note: string }
   );
 
 type VisitRef = { serverId?: string; captureToken?: string };
@@ -72,6 +74,11 @@ export function usePendingCount() {
 
 export function serverIdFor(localId: string) {
   return state.visits[localId]?.serverId;
+}
+
+/** A cancel for this server visit is still waiting to be sent: the visit is over for the agent. */
+export function cancelPendingFor(serverId: string) {
+  return state.ops.some((op) => op.kind === 'cancel' && state.visits[op.localId]?.serverId === serverId);
 }
 
 /** Register a visit already known to the server (e.g. resumed after a restart). */
@@ -139,7 +146,18 @@ async function send(op: Op): Promise<unknown | 'wait'> {
         token = (await api.captureToken()).token;
         state.visits[op.localId] = { ...ref, captureToken: token };
       }
-      const visit = await api.checkIn({ ...op.payload, capture_token: token, client_captured_at: op.createdAt });
+      if (op.payload.record_client_uuid) {
+        // The site comes from form 1, which travels in the forms outbox: send it first.
+        await syncForms().catch(() => undefined);
+      }
+      let visit: Visit;
+      try {
+        visit = await api.checkIn({ ...op.payload, capture_token: token, client_captured_at: op.createdAt });
+      } catch (error) {
+        // Form 1 has not reached the server yet: keep the check-in and try again later.
+        if (error instanceof ApiError && error.code === 'site_not_ready') return 'wait';
+        throw error;
+      }
       state.visits[op.localId] = { ...state.visits[op.localId], serverId: visit.id };
       return visit;
     }
@@ -158,6 +176,9 @@ async function send(op: Op): Promise<unknown | 'wait'> {
     case 'reason':
       if (!ref.serverId) return 'wait';
       return api.submitReason(ref.serverId, op.code, op.note);
+    case 'cancel':
+      if (!ref.serverId) return 'wait';
+      return api.cancelVisit(ref.serverId, op.note);
   }
 }
 
