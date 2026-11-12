@@ -227,6 +227,12 @@ async function request<T>(
   headers.set('Accept', 'application/json');
   if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (!init.method || init.method === 'GET') {
+    // Ask proxies for a fresh answer: one in front of the production server kept GET answers for
+    // minutes, so a site just created was missing from the lists (field test, 10 Nov).
+    headers.set('Cache-Control', 'no-cache');
+    headers.set('Pragma', 'no-cache');
+  }
 
   let response: Response;
   try {
