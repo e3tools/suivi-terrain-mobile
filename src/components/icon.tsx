@@ -19,6 +19,8 @@ const ICONS = {
   upload: { ios: 'arrow.up.circle', android: 'cloud_upload', web: 'cloud_upload' },
   form: { ios: 'doc.text', android: 'description', web: 'description' },
   close: { ios: 'xmark.circle', android: 'cancel', web: 'cancel' },
+  team: { ios: 'person.2', android: 'group', web: 'group' },
+  map: { ios: 'map', android: 'map', web: 'map' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

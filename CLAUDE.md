@@ -13,7 +13,7 @@ native module `modules/trusted-clock`).
 
 | Screen | File |
 |---|---|
-| Tabs: Visites · Formulaires · Historique | `src/app/(app)/(tabs)/_layout.tsx` (badge on Forms: items to review, else unsent) |
+| Tabs: Visites · Supervision (SC) · Formulaires · Historique | `src/app/(app)/(tabs)/_layout.tsx` (badge on Forms: items to review, else unsent) |
 | Home (facilitator / specialist) | `src/components/home/*` via `src/app/(app)/(tabs)/index.tsx` |
 | Forms home | `src/app/(app)/(tabs)/forms.tsx` |
 | Nearby check-in ("¿Dónde está?") | `src/app/(app)/nearby.tsx` |
@@ -21,9 +21,21 @@ native module `modules/trusted-clock`).
 | Camera (in-app only, no gallery) | `src/app/(app)/camera.tsx`, `src/lib/photo.ts` |
 | On site → departure → exception | `on-site.tsx` (visit form card: `src/components/visit-forms.tsx`), `departure.tsx`, `exception.tsx` |
 | History and visit detail | `(tabs)/history.tsx`, `visit/[id].tsx` |
+| Supervision (SC only, 4th tab): tiles, visits to review, team | `(tabs)/supervision.tsx` |
+| Visit to review (evidence + decision, BR-10) · positions to confirm (BR-9) | `supervision/visit/[id].tsx`, `supervision/positions.tsx` |
 
 `src/lib/api.ts` (all endpoints, token refresh), `src/lib/queue.ts` (retry queue),
 `src/lib/check-in.ts` (shared check-in flow, `arrivalParams`), `src/lib/current-visit.ts`.
+
+## Supervision in the app (`src/lib/supervision.ts`)
+
+Native screens for the SC with the web dashboard's data, read live from the same endpoints
+(`/team/presence/`, `/review/queue/`, `/review/<id>/`, `/coordinates/…`). Online only: nothing is
+cached or queued, so no decision is taken on old data. A change to supervision must be made in
+both places (web `suivi-terrain-web` and here). Items decided on a screen stay hidden whatever a
+reload answers. "Mark as missed" asks once (thumb slip); a simulated position needs a note and
+opens the case. RdP/admin stay web-only (`(app)/_layout.tsx`). Still on the web only: team member
+page, worksite page, weekly warning, pauses, high risk, configuration.
 
 ## Visit forms and sub-project lifecycle
 
