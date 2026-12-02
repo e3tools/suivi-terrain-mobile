@@ -7,12 +7,21 @@ import { t } from '@/i18n';
 import { colors, radius, space } from '@/theme/tokens';
 
 /** In-app camera only. There is deliberately no gallery option (BR-11). */
-export function PhotoCard({ uri, onOpenCamera }: { uri: string | null; onOpenCamera: () => void }) {
+export function PhotoCard({
+  uri,
+  onOpenCamera,
+  selfie = false,
+}: {
+  uri: string | null;
+  onOpenCamera: () => void;
+  /** The agent's selfie on the site (front camera) instead of the site photo. */
+  selfie?: boolean;
+}) {
   return (
     <Card>
       <View style={styles.row}>
         <Icon name="camera" size={22} color={colors.primary} />
-        <Txt style={styles.title}>{t('arrival.photo')}</Txt>
+        <Txt style={styles.title}>{t(selfie ? 'arrival.selfie' : 'arrival.photo')}</Txt>
         {!uri ? <Txt style={styles.required}>{t('common.required')}</Txt> : null}
       </View>
       <Pressable
@@ -25,13 +34,13 @@ export function PhotoCard({ uri, onOpenCamera }: { uri: string | null; onOpenCam
         ) : (
           <View style={styles.placeholder}>
             <Icon name="camera" size={34} color={colors.ink2} />
-            <Txt style={styles.title}>{t('arrival.openCamera')}</Txt>
+            <Txt style={styles.title}>{t(selfie ? 'arrival.openSelfieCamera' : 'arrival.openCamera')}</Txt>
             <Txt variant="small">{t('arrival.galleryDisabled')}</Txt>
           </View>
         )}
       </Pressable>
       {uri ? <Txt variant="small">{t('arrival.retake')}</Txt> : null}
-      <Txt variant="small">{t('arrival.photoCaption')}</Txt>
+      <Txt variant="small">{t(selfie ? 'arrival.selfieCaption' : 'arrival.photoCaption')}</Txt>
     </Card>
   );
 }

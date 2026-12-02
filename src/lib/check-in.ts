@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { router } from 'expo-router';
 
 import { api, ApiError, NetworkError, type Visit } from '@/lib/api';
-import { setCapturedPhoto, setCurrentVisit, type CurrentVisit } from '@/lib/current-visit';
+import { setCapturedPhoto, setCapturedSelfie, setCurrentVisit, type CurrentVisit } from '@/lib/current-visit';
 import type { Fix } from '@/lib/location';
 import { isVisit, setCaptureToken, submit } from '@/lib/queue';
 import { clockEvidence } from '@/lib/trusted-clock';
@@ -17,15 +17,20 @@ export function newLocalId() {
  * Request the capture token before the camera opens (BR-11), then open the in-app camera.
  * If the phone is offline the camera still opens; the queue fetches a token when it can.
  */
-export async function openCamera(localId: string) {
+export async function openCamera(localId: string, slot: 'site' | 'selfie' = 'site') {
   try {
     const { token } = await api.captureToken();
-    await setCaptureToken(localId, token);
+    await setCaptureToken(localId, token, slot);
   } catch (error) {
     if (!(error instanceof NetworkError)) throw error;
   }
-  setCapturedPhoto(null);
-  router.push('/camera');
+  if (slot === 'selfie') {
+    setCapturedSelfie(null);
+    router.push({ pathname: '/camera', params: { purpose: 'selfie' } });
+  } else {
+    setCapturedPhoto(null);
+    router.push('/camera');
+  }
 }
 
 export class CheckInRejected extends Error {
@@ -37,17 +42,20 @@ export class CheckInRejected extends Error {
 /**
  * Record the arrival. A failed location check never blocks it: the server stores the
  * visit as unverified and the flow continues. Returns the server's visit, or null if queued.
+ * Two arrival photos travel with it: the agent's selfie on the site and the site itself.
  */
 export async function performCheckIn({
   localId,
   worksite,
   fix,
   photoUri,
+  selfieUri,
 }: {
   localId: string;
   worksite: WorksiteRef;
   fix: Fix | null;
   photoUri: string;
+  selfieUri: string;
 }): Promise<Visit | null> {
   const checkinKey = Crypto.randomUUID();
   // A site just identified with form 1 may not be on the server yet: its record stands for it.
@@ -55,6 +63,7 @@ export async function performCheckIn({
   const outcome = await submit<Visit | ApiError>({
     kind: 'check_in',
     localId,
+    selfie: true,
     payload: {
       ...(recordKey ? { record_client_uuid: recordKey } : { worksite_id: worksite.id }),
       lat: fix?.lat ?? null,
@@ -68,7 +77,9 @@ export async function performCheckIn({
   });
   if (!outcome.queued && outcome.result instanceof ApiError) throw new CheckInRejected(outcome.result);
   await submit({ kind: 'photo', localId, uri: photoUri });
+  await submit({ kind: 'photo', localId, uri: selfieUri, slot: 'selfie' });
   setCapturedPhoto(null);
+  setCapturedSelfie(null);
 
   const visit = !outcome.queued && isVisit(outcome.result) ? outcome.result : null;
   await setCurrentVisit({

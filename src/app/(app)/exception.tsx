@@ -7,7 +7,7 @@ import { Banner, Button, Card, CheckRow, Choice, Field, Header, Screen, Txt } fr
 import { formatDate, formatTime, t } from '@/i18n';
 import { api, programmeConfig, type ReasonCode, type Visit } from '@/lib/api';
 import { CheckInRejected, openCamera, performCheckIn } from '@/lib/check-in';
-import { useCapturedPhoto } from '@/lib/current-visit';
+import { useCapturedPhoto, useCapturedSelfie } from '@/lib/current-visit';
 import { linkVisit, submit } from '@/lib/queue';
 import { space } from '@/theme/tokens';
 
@@ -62,6 +62,7 @@ export default function ExceptionScreen() {
   }>();
   const pre = params.mode === 'pre';
   const photo = useCapturedPhoto();
+  const selfie = useCapturedSelfie();
   const [visit, setVisit] = useState<Visit | null>(null);
   const [slaHours, setSlaHours] = useState(72);
   const [reason, setReason] = useState<ReasonCode | null>(pre ? 'no_location_fix' : null);
@@ -103,6 +104,7 @@ export default function ExceptionScreen() {
           },
           fix: null,
           photoUri: photo!,
+          selfieUri: selfie!,
         });
         await submit({ kind: 'reason', localId, code: reason, note: trimmed });
         // The visit continues: status and check-out are still required.
@@ -134,7 +136,7 @@ export default function ExceptionScreen() {
           title={pre ? t('exception.recordAndSend') : t('exception.send')}
           onPress={send}
           loading={submitting}
-          disabled={!reason || (pre && !photo) || (!pre && !visit)}
+          disabled={!reason || (pre && (!photo || !selfie)) || (!pre && !visit)}
         />
       }>
       {/* This sentence is the whole point of the screen. Do not soften or bury it. */}
@@ -154,6 +156,7 @@ export default function ExceptionScreen() {
             <CheckRow ok={!!photo} text={photo ? t('exception.photoOk', { time: formatTime(new Date()) }) : t('exception.photoMissing')} />
             <CheckRow ok={false} text={t('exception.locationNone')} />
           </Card>
+          <PhotoCard selfie uri={selfie} onOpenCamera={() => openCamera(params.localId!, 'selfie')} />
           <PhotoCard uri={photo} onOpenCamera={() => openCamera(params.localId!)} />
         </>
       ) : null}

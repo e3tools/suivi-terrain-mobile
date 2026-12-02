@@ -7,7 +7,7 @@ import { WorksiteMap } from '@/components/worksite-map';
 import { Banner, Button, Header, Screen } from '@/components/ui';
 import { formatTime, t } from '@/i18n';
 import { CheckInRejected, newLocalId, openCamera, performCheckIn, type WorksiteRef } from '@/lib/check-in';
-import { loadCurrentVisit, useCapturedPhoto } from '@/lib/current-visit';
+import { loadCurrentVisit, useCapturedPhoto, useCapturedSelfie } from '@/lib/current-visit';
 import { tagVisit } from '@/lib/forms/store';
 import { useLocationPreview } from '@/lib/use-location-preview';
 
@@ -41,16 +41,17 @@ export default function ArrivalScreen() {
   };
   const [localId] = useState(newLocalId);
   const photo = useCapturedPhoto();
+  const selfie = useCapturedSelfie();
   const { preview, locate } = useLocationPreview(worksite.id, worksite.has_coordinate);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function confirm() {
-    if (!photo) return;
+    if (!photo || !selfie) return;
     setSubmitting(true);
     setError(null);
     try {
-      await performCheckIn({ localId, worksite, fix: preview.fix, photoUri: photo });
+      await performCheckIn({ localId, worksite, fix: preview.fix, photoUri: photo, selfieUri: selfie });
       const visit = await loadCurrentVisit();
       if (params.identifyRecord && visit?.checkinKey) await tagVisit('record', params.identifyRecord, visit.checkinKey);
       router.replace('/on-site');
@@ -75,7 +76,7 @@ export default function ArrivalScreen() {
             title={t('arrival.confirm')}
             onPress={confirm}
             loading={submitting}
-            disabled={!photo || preview.loading}
+            disabled={!photo || !selfie || preview.loading}
           />
           {/* Never dead-end someone whose GPS has failed (UX flows, screen 2). */}
           <Button
@@ -113,6 +114,7 @@ export default function ArrivalScreen() {
           fix={preview.fix}
         />
       ) : null}
+      <PhotoCard selfie uri={selfie} onOpenCamera={() => openCamera(localId, 'selfie')} />
       <PhotoCard uri={photo} onOpenCamera={() => openCamera(localId)} />
     </Screen>
   );

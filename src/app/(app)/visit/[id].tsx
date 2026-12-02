@@ -39,7 +39,14 @@ export default function VisitDetailScreen() {
           />
         ) : undefined
       }>
-      <VisitPhoto visitId={v.id} hasPhoto={v.has_photo} style={styles.photo} />
+      {v.has_selfie ? (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <VisitPhoto selfie visitId={v.id} hasPhoto style={[styles.photo, { flex: 1 }]} />
+          <VisitPhoto visitId={v.id} hasPhoto={v.has_photo} style={[styles.photo, { flex: 1 }]} />
+        </View>
+      ) : (
+        <VisitPhoto visitId={v.id} hasPhoto={v.has_photo} style={styles.photo} />
+      )}
       <Card>
         <View style={styles.rowBetween}>
           <Txt variant="label">{t('history.result')}</Txt>

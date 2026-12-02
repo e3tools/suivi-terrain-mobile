@@ -21,8 +21,13 @@ type Base = { id: string; localId: string; createdAt: string; lastError?: string
 
 export type Op = Base &
   (
-    | { kind: 'check_in'; payload: Omit<CheckInPayload, 'capture_token'> & { capture_token?: string } }
-    | { kind: 'photo'; uri: string }
+    | {
+        kind: 'check_in';
+        payload: Omit<CheckInPayload, 'capture_token'> & { capture_token?: string };
+        /** This build took a selfie on the site: the check-in names its token too. */
+        selfie?: boolean;
+      }
+    | { kind: 'photo'; uri: string; slot?: 'selfie' }
     | { kind: 'status'; body: StatusBody }
     | {
         kind: 'check_out';
@@ -32,7 +37,7 @@ export type Op = Base &
     | { kind: 'cancel'; note: string }
   );
 
-type VisitRef = { serverId?: string; captureToken?: string };
+type VisitRef = { serverId?: string; captureToken?: string; selfieToken?: string };
 type State = { ops: Op[]; visits: Record<string, VisitRef> };
 
 let state: State = { ops: [], visits: {} };
@@ -88,9 +93,12 @@ export async function linkVisit(localId: string, serverId: string, captureToken?
   await persist();
 }
 
-export async function setCaptureToken(localId: string, captureToken: string) {
+export async function setCaptureToken(localId: string, token: string, slot: 'site' | 'selfie' = 'site') {
   await loadQueue();
-  state.visits[localId] = { ...state.visits[localId], captureToken };
+  state.visits[localId] = {
+    ...state.visits[localId],
+    ...(slot === 'selfie' ? { selfieToken: token } : { captureToken: token }),
+  };
   await persist();
 }
 
@@ -144,7 +152,12 @@ async function send(op: Op): Promise<unknown | 'wait'> {
       if (!token) {
         // The phone was offline when the camera opened; get the token now.
         token = (await api.captureToken()).token;
-        state.visits[op.localId] = { ...ref, captureToken: token };
+        state.visits[op.localId] = { ...state.visits[op.localId], captureToken: token };
+      }
+      let selfieToken = ref.selfieToken;
+      if (op.selfie && !selfieToken) {
+        selfieToken = (await api.captureToken()).token;
+        state.visits[op.localId] = { ...state.visits[op.localId], selfieToken };
       }
       if (op.payload.record_client_uuid) {
         // The site comes from form 1, which travels in the forms outbox: send it first.
@@ -152,7 +165,12 @@ async function send(op: Op): Promise<unknown | 'wait'> {
       }
       let visit: Visit;
       try {
-        visit = await api.checkIn({ ...op.payload, capture_token: token, client_captured_at: op.createdAt });
+        visit = await api.checkIn({
+          ...op.payload,
+          capture_token: token,
+          ...(op.selfie ? { selfie_capture_token: selfieToken } : {}),
+          client_captured_at: op.createdAt,
+        });
       } catch (error) {
         // Form 1 has not reached the server yet: keep the check-in and try again later.
         if (error instanceof ApiError && error.code === 'site_not_ready') return 'wait';
@@ -162,8 +180,9 @@ async function send(op: Op): Promise<unknown | 'wait'> {
       return visit;
     }
     case 'photo': {
-      if (!ref.captureToken) return 'wait';
-      const result = await api.uploadPhoto(ref.captureToken, op.uri);
+      const photoToken = op.slot === 'selfie' ? ref.selfieToken : ref.captureToken;
+      if (!photoToken) return 'wait';
+      const result = await api.uploadPhoto(photoToken, op.uri);
       dropPhoto(op.uri);
       return result;
     }

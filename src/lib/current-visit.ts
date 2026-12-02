@@ -74,6 +74,24 @@ export function setCapturedPhoto(uri: string | null) {
   photoListeners.forEach((l) => l());
 }
 
+/** The agent's selfie on the site, the second arrival photo (front camera). */
+let pendingSelfie: string | null = null;
+
+export function setCapturedSelfie(uri: string | null) {
+  pendingSelfie = uri;
+  photoListeners.forEach((l) => l());
+}
+
+export function useCapturedSelfie() {
+  return useSyncExternalStore(
+    (listener) => {
+      photoListeners.add(listener);
+      return () => photoListeners.delete(listener);
+    },
+    () => pendingSelfie,
+  );
+}
+
 export function useCapturedPhoto() {
   return useSyncExternalStore(
     (listener) => {

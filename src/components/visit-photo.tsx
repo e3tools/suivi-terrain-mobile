@@ -14,11 +14,14 @@ export function VisitPhoto({
   hasPhoto,
   style,
   compact = false,
+  selfie = false,
 }: {
   visitId: string;
   hasPhoto: boolean;
   style?: StyleProp<ViewStyle>;
   compact?: boolean;
+  /** Show the agent's selfie instead of the site photo. */
+  selfie?: boolean;
 }) {
   const [token, setToken] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -40,12 +43,12 @@ export function VisitPhoto({
   if (!token) return <View style={[styles.placeholder, style]} />;
   return (
     <Image
-      source={{ uri: photoUrl(visitId), headers: { Authorization: `Bearer ${token}` } }}
+      source={{ uri: photoUrl(visitId, selfie ? 'selfie' : 'photo'), headers: { Authorization: `Bearer ${token}` } }}
       style={[styles.image, style as object]}
       contentFit="cover"
       cachePolicy="memory-disk"
       onError={() => setFailed(true)}
-      accessibilityLabel={t('arrival.photo')}
+      accessibilityLabel={t(selfie ? 'arrival.selfie' : 'arrival.photo')}
     />
   );
 }

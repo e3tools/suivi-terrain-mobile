@@ -8,7 +8,7 @@ import { Banner, Button, Card, Choice, Field, Header, Pill, Screen, Txt } from '
 import { formatDays, formatTime, t } from '@/i18n';
 import { api, programmeConfig, type NearbyWorksite, type Village } from '@/lib/api';
 import { CheckInRejected, newLocalId, openCamera, performCheckIn } from '@/lib/check-in';
-import { useCapturedPhoto } from '@/lib/current-visit';
+import { useCapturedPhoto, useCapturedSelfie } from '@/lib/current-visit';
 import { getFix, type Fix } from '@/lib/location';
 import { useForms } from '@/lib/forms/store';
 import { siteRecordType } from '@/lib/forms/visit';
@@ -34,6 +34,7 @@ async function findNearby() {
 export default function NearbyScreen() {
   const [localId] = useState(newLocalId);
   const photo = useCapturedPhoto();
+  const selfie = useCapturedSelfie();
   const [fix, setFix] = useState<Fix | null>(null);
   const [locating, setLocating] = useState(true);
   const [radiusM, setRadiusM] = useState(500);
@@ -76,7 +77,7 @@ export default function NearbyScreen() {
       : setSelected(id);
 
   async function record() {
-    if (!photo || !selected) return;
+    if (!photo || !selfie || !selected) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -102,7 +103,7 @@ export default function NearbyScreen() {
           record_client_uuid: site.record_client_uuid ?? null,
         };
       } else return;
-      await performCheckIn({ localId, worksite, fix, photoUri: photo });
+      await performCheckIn({ localId, worksite, fix, photoUri: photo, selfieUri: selfie });
       router.replace('/on-site');
     } catch (e) {
       setError(e instanceof CheckInRejected ? t('common.unknownError') : t('common.networkError'));
@@ -112,7 +113,7 @@ export default function NearbyScreen() {
   }
 
   const canRecord =
-    !!photo && (selected === NEW ? !offline && newName.trim().length > 2 && !!newVillage : !!site);
+    !!photo && !!selfie && (selected === NEW ? !offline && newName.trim().length > 2 && !!newVillage : !!site);
 
   return (
     <Screen
@@ -208,6 +209,7 @@ export default function NearbyScreen() {
         />
       ) : null}
 
+      <PhotoCard selfie uri={selfie} onOpenCamera={() => openCamera(localId, 'selfie')} />
       <PhotoCard uri={photo} onOpenCamera={() => openCamera(localId)} />
     </Screen>
   );

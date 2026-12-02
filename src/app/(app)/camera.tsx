@@ -7,18 +7,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
 import { Button, Centered, Screen, Txt } from '@/components/ui';
 import { t } from '@/i18n';
-import { setCapturedPhoto } from '@/lib/current-visit';
+import { setCapturedPhoto, setCapturedSelfie } from '@/lib/current-visit';
 import { setFormPhoto } from '@/lib/forms/capture';
 import { compressPhoto } from '@/lib/photo';
 import { colors, space } from '@/theme/tokens';
 
-/** In-app camera. No gallery picker exists anywhere in the app (BR-11). Serves visits and form photos. */
+/**
+ * In-app camera. No gallery picker exists anywhere in the app (BR-11). Serves visits and form photos.
+ * The arrival selfie uses the front camera; everything else (site, form photos) the rear one.
+ */
 export default function CameraScreen() {
   const { purpose } = useLocalSearchParams<{ purpose?: string }>();
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const selfie = purpose === 'selfie';
 
   if (!permission) return null;
   if (!permission.granted) {
@@ -44,6 +48,7 @@ export default function CameraScreen() {
       if (!photo) throw new Error('no photo');
       const compressed = await compressPhoto(photo.uri, photo.width, photo.height);
       if (purpose === 'form') setFormPhoto(compressed.uri);
+      else if (selfie) setCapturedSelfie(compressed.uri);
       else setCapturedPhoto(compressed.uri);
       router.back();
     } catch {
@@ -55,7 +60,7 @@ export default function CameraScreen() {
 
   return (
     <View style={styles.container}>
-      <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" />
+      <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={selfie ? 'front' : 'back'} />
       <SafeAreaView style={styles.overlay} edges={['top', 'bottom']}>
         <Pressable
           accessibilityRole="button"
@@ -65,6 +70,9 @@ export default function CameraScreen() {
           <Icon name="chevronLeft" size={26} color="#FFFFFF" />
         </Pressable>
         <View style={styles.bottom}>
+          {purpose !== 'form' ? (
+            <Txt style={styles.hint}>{t(selfie ? 'camera.selfieHint' : 'camera.siteHint')}</Txt>
+          ) : null}
           {failed ? <Txt style={{ color: '#FFFFFF' }}>{t('camera.unavailable')}</Txt> : null}
           {busy ? (
             <View style={styles.busy}>
@@ -91,6 +99,15 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'space-between' },
   close: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', margin: space.sm },
   bottom: { alignItems: 'center', paddingBottom: space.xl, gap: space.md },
+  hint: {
+    color: '#FFFFFF',
+    textAlign: 'center',
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
   busy: { flexDirection: 'row', gap: space.sm, alignItems: 'center', height: 80 },
   shutter: {
     width: 80,

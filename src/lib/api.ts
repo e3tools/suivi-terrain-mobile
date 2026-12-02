@@ -92,6 +92,8 @@ export type Visit = {
   checkin: { lat: number | null; lng: number | null; accuracy_m: number | null; distance_m: number | null };
   is_mock_location: boolean;
   has_photo: boolean;
+  /** The agent's selfie on the site; absent on servers and visits from before it existed. */
+  has_selfie?: boolean;
   auto_closed: boolean;
   status: {
     works_progress: WorksProgress;
@@ -202,8 +204,8 @@ export async function accessToken() {
   return storage.getItem(ACCESS_KEY);
 }
 
-export function photoUrl(visitId: string) {
-  return `${API_BASE}/visits/${visitId}/photo/`;
+export function photoUrl(visitId: string, kind: 'photo' | 'selfie' = 'photo') {
+  return `${API_BASE}/visits/${visitId}/${kind}/`;
 }
 
 /** Absolute URL of a form attachment (the API returns site-relative paths). */
@@ -289,6 +291,7 @@ export type CheckInPayload = {
   lng: number | null;
   accuracy_m: number | null;
   capture_token: string;
+  selfie_capture_token?: string;
   is_mock_location: boolean;
   idempotency_key: string;
   client_captured_at?: string;
