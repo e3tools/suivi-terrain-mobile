@@ -108,11 +108,28 @@ export function UnitPicker({
     (minOrder === null || u.level_order >= minOrder) &&
     (allowedIds ? allowedIds.has(u.id) : maxOrder === null || u.level_order <= maxOrder);
   const [parent, setParent] = useState<number | null>(null);
+  // Units worth showing: the ones that can be chosen and the path down to them. A département or
+  // commune with no village the agent may choose is hidden at every level (Brice, 4 Dec 2026).
+  const shown = useMemo(() => {
+    const ids = new Set<number>();
+    for (const u of units) {
+      const ok =
+        (minOrder === null || u.level_order >= minOrder) &&
+        (allowedIds ? allowedIds.has(u.id) : maxOrder === null || u.level_order <= maxOrder);
+      if (!ok) continue;
+      let at: Unit | undefined = u;
+      while (at && !ids.has(at.id)) {
+        ids.add(at.id);
+        at = at.parent_id ? byId.get(at.parent_id) : undefined;
+      }
+    }
+    return ids;
+  }, [units, byId, allowedIds, maxOrder, minOrder]);
 
   // Top of the tree: units whose parent is unknown here (roots, or the top of the allowed subtree).
   const children = units
     .filter((u) => (parent === null ? !u.parent_id || !byId.has(u.parent_id) : u.parent_id === parent))
-    .filter((u) => usable(u) || units.some((c) => c.parent_id === u.id));
+    .filter((u) => shown.has(u.id));
   const current = parent === null ? null : byId.get(parent);
 
   return (
@@ -143,7 +160,7 @@ export function UnitPicker({
           keyExtractor={(u) => String(u.id)}
           contentContainerStyle={{ paddingBottom: space.xxl }}
           renderItem={({ item }) => {
-            const hasChildren = units.some((c) => c.parent_id === item.id && (usable(c) || units.some((g) => g.parent_id === c.id)));
+            const hasChildren = units.some((c) => c.parent_id === item.id && shown.has(c.id));
             return (
               <Pressable
                 accessibilityRole="button"

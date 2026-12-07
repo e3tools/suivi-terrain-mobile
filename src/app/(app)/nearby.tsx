@@ -6,7 +6,7 @@ import { PhotoCard } from '@/components/photo-card';
 import { WorksiteMap } from '@/components/worksite-map';
 import { Banner, Button, Card, Choice, Field, Header, Pill, Screen, Txt } from '@/components/ui';
 import { formatDays, formatTime, t } from '@/i18n';
-import { api, programmeConfig, type NearbyWorksite, type Village } from '@/lib/api';
+import { api, placeLabel, programmeConfig, type NearbyWorksite, type Village } from '@/lib/api';
 import { CheckInRejected, newLocalId, openCamera, performCheckIn } from '@/lib/check-in';
 import { useCapturedPhoto, useCapturedSelfie } from '@/lib/current-visit';
 import { getFix, type Fix } from '@/lib/location';
@@ -153,19 +153,23 @@ export default function NearbyScreen() {
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Txt style={styles.name}>{s ? s.name : t('nearby.notListed')}</Txt>
-                <Txt variant="small">
-                  {s
-                    ? [
+                {s ? <Txt variant="small" style={styles.place}>{placeLabel(s)}</Txt> : null}
+                {s ? (
+                  s.distance_m != null || (s.my_visits_today && s.my_last_visit_at) ? (
+                    <Txt variant="small">
+                      {[
                         s.distance_m != null ? t('common.metres', { count: s.distance_m }) : null,
-                        s.village.name,
                         s.my_visits_today && s.my_last_visit_at
                           ? t('home.visitedTodayAt', { time: formatTime(s.my_last_visit_at) })
                           : null,
                       ]
                         .filter(Boolean)
-                        .join(' · ')
-                    : t('nearby.notListedHint')}
-                </Txt>
+                        .join(' · ')}
+                    </Txt>
+                  ) : null
+                ) : (
+                  <Txt variant="small">{t('nearby.notListedHint')}</Txt>
+                )}
               </View>
               {s?.is_high_risk ? <Pill toneName="bad" icon="warning" label={t('home.highRisk')} /> : null}
             </Pressable>
@@ -226,6 +230,7 @@ const styles = StyleSheet.create({
   option: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, minHeight: 64 },
   divider: { borderTopWidth: 1, borderTopColor: colors.border },
   name: { fontSize: 17, fontWeight: '700' },
+  place: { fontWeight: '600' },
   radio: {
     width: 26,
     height: 26,

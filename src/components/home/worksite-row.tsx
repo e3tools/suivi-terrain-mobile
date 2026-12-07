@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/icon';
 import { Pill, Txt } from '@/components/ui';
 import { formatDate, formatDays, formatTime, t } from '@/i18n';
-import type { Worksite } from '@/lib/api';
+import { placeLabel, type Worksite } from '@/lib/api';
 import { colors, space } from '@/theme/tokens';
 
 /** Staleness dot is decoration; the words "last visit N days ago" carry the meaning. */
@@ -41,7 +41,8 @@ export function WorksiteRow({
       : days === 0
         ? t('home.visitedToday')
         : `${t('home.lastVisit', { days: formatDays(days) })} (${formatDate(worksite.last_verified_on!)})`;
-  const title = showVillageInTitle ? `${worksite.name}, ${worksite.village.name}` : worksite.name;
+  const place = placeLabel(worksite);
+  const title = showVillageInTitle ? `${worksite.name}, ${place}` : worksite.name;
   const content = (
     <View style={styles.row}>
       {onPress ? <View style={[styles.dot, { backgroundColor: dotColor(days, threshold) }]} /> : null}
@@ -62,8 +63,8 @@ export function WorksiteRow({
                 ? t('home.visitedToday')
                 : t('specialist.lastVisitAgo', { days: formatDays(days) })
             : visitedToday
-              ? worksite.village.name
-              : `${worksite.village.name} · ${when}`}
+              ? place
+              : `${place} · ${when}`}
         </Txt>
         {!visitedToday && mine && !showVillageInTitle ? <Txt variant="small">{mine}</Txt> : null}
       </View>

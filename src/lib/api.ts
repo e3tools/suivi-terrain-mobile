@@ -34,11 +34,18 @@ export type User = {
 
 export type Village = { id: string; name: string };
 
+/** "Village · Arrondissement": tells apart sites that share a short name (Brice, 4 Dec 2026). */
+export function placeLabel(site: { village: { name: string }; arrondissement?: string | null }): string {
+  return site.arrondissement ? `${site.village.name} · ${site.arrondissement}` : site.village.name;
+}
+
 export type Worksite = {
   id: string;
   name: string;
   code: string;
   village: Village;
+  /** The unit between the village and its commune, when there is one; absent on older servers. */
+  arrondissement?: string | null;
   commune: string;
   latitude: number | null;
   longitude: number | null;
