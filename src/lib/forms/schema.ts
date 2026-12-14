@@ -3,6 +3,7 @@
  * trackableobjects/field_api/validation.py): pages → fields sorted by `order`, display conditions,
  * and the checks the phone can make before the server re-checks everything.
  */
+import type { FormContext } from './context';
 import type { Answers, Condition, FieldOptions, FieldProperty, Schema } from './types';
 
 export const ATTACHMENT = 'Attachment';
@@ -101,7 +102,11 @@ function sameText(value: unknown, expected: unknown): boolean {
   return asText(value) === String(expected);
 }
 
-export function holds(value: unknown, operator = 'equals', expected = ''): boolean {
+export function holds(value: unknown, operator = 'equals', expected: unknown = ''): boolean {
+  if (operator === 'is_empty') return isEmpty(value);
+  if (operator === 'not_empty') return !isEmpty(value);
+  // Different or not answered: "as long as the answer has not been Yes".
+  if (operator === 'is_not') return isEmpty(value) || !sameText(value, expected);
   if (value === undefined || value === null || value === '') return false;
   const text = asText(value);
   switch (operator) {
@@ -124,21 +129,50 @@ export function holds(value: unknown, operator = 'equals', expected = ''): boole
   }
 }
 
-export function isShown(field: FieldDef, answers: Answers, parent: Answers): boolean {
+const NONE: FormContext = { previous: {}, unit: {} };
+
+/** An answer of this form, or `previous:` / `unit:` / `record:` (context.ts). Server: validation.resolve. */
+export function resolve(name: string | undefined, answers: Answers, parent: Answers, ctx: FormContext = NONE): unknown {
+  if (!name) return undefined;
+  if (name.startsWith('previous:')) return ctx.previous[name.slice(9)];
+  if (name.startsWith('unit:')) return ctx.unit[name.slice(5)];
+  if (name.startsWith('record:')) return parent[name.slice(7)];
+  return answers[name];
+}
+
+function conditionHolds(c: Condition, answers: Answers, parent: Answers, ctx: FormContext): boolean {
+  const value = c.is_parent_form ? parent[c.field] : resolve(c.field, answers, parent, ctx);
+  if (!c.ref) return holds(value, c.operator, c.value ?? '');
+  let expected = resolve(c.ref, answers, parent, ctx);
+  if (isEmpty(expected)) return false;
+  if (c.ref_scale !== undefined || c.ref_offset !== undefined) {
+    expected = (c.ref_offset ?? 0) + (c.ref_scale ?? 1) * Number(expected);
+    if (Number.isNaN(expected)) return false;
+    // Computed numbers compare as numbers (95 and 95.0 are the same rate).
+    const op = c.operator ?? 'equals';
+    if ((op === 'equals' || op === 'not_equals') && !isEmpty(value) && !Number.isNaN(Number(value))) {
+      return (Number(value) === expected) === (op === 'equals');
+    }
+  }
+  return holds(value, c.operator, expected);
+}
+
+/** Conditions joined left to right by the previous condition's `logic` (AND by default), as the MIS. */
+export function conditionsHold(conditions: Condition[] | undefined, answers: Answers, parent: Answers, ctx: FormContext = NONE): boolean {
+  if (!conditions?.length) return true;
+  let result = false;
+  conditions.forEach((condition, index) => {
+    const ok = conditionHolds(condition, answers, parent, ctx);
+    if (index === 0) result = ok;
+    else result = conditions[index - 1].logic === 'OR' ? result || ok : result && ok;
+  });
+  return result;
+}
+
+export function isShown(field: FieldDef, answers: Answers, parent: Answers, ctx: FormContext = NONE): boolean {
   const deps = field.options.dependencies;
   if (!deps || Object.keys(deps).length === 0) return true;
-  if (Array.isArray(deps.conditions)) {
-    const conditions = deps.conditions as Condition[];
-    if (!conditions.length) return true;
-    let result = false;
-    conditions.forEach((condition, index) => {
-      const source = condition.is_parent_form ? parent : answers;
-      const ok = holds(source[condition.field], condition.operator, condition.value);
-      if (index === 0) result = ok;
-      else result = conditions[index - 1].logic === 'OR' ? result || ok : result && ok;
-    });
-    return result;
-  }
+  if (Array.isArray(deps.conditions)) return conditionsHold(deps.conditions as Condition[], answers, parent, ctx);
   // Old format: { field: { operator, value, is_parent_form } }, all must hold.
   return Object.entries(deps).every(([name, config]) => {
     const c = config as Condition;
@@ -150,6 +184,42 @@ export function isEmpty(value: unknown): boolean {
   return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
 }
 
+/** The answer an `auto` field takes here, or undefined when the agent answers it (server: auto_value). */
+export function autoValue(field: FieldDef, answers: Answers, parent: Answers, ctx: FormContext = NONE): unknown {
+  for (const rule of field.options.auto ?? []) {
+    if (!conditionsHold(rule.conditions, answers, parent, ctx)) continue;
+    const value = rule.from ? resolve(rule.from, answers, parent, ctx) : rule.value;
+    if (!isEmpty(value)) return value;
+  }
+  return undefined;
+}
+
+/** Answers with every `auto` value filled in, as the server will store them. */
+export function withAuto(fields: FieldDef[], answers: Answers, parent: Answers, ctx: FormContext = NONE): Answers {
+  let out = answers;
+  for (const field of fields) {
+    if (!field.options.auto) continue;
+    const value = autoValue(field, answers, parent, ctx);
+    if (value !== undefined && out[field.name] !== value) out = { ...out, [field.name]: value };
+  }
+  return out;
+}
+
+/** The choices offered here: filtered by an earlier answer (`choices_by`), else all of them. */
+export function choicesOf(field: FieldDef, answers: Answers, parent: Answers, ctx: FormContext = NONE): string[] {
+  for (const rule of field.options.choices_by ?? []) {
+    if (conditionsHold(rule.conditions, answers, parent, ctx)) return rule.choices;
+  }
+  return field.choices;
+}
+
+/** Warnings to show under a field (they never block), with `{previous:x}` and the like filled in. */
+export function warningsOf(field: FieldDef, answers: Answers, parent: Answers, ctx: FormContext = NONE): string[] {
+  return (field.options.warnings ?? [])
+    .filter((w) => conditionsHold(w.conditions, answers, parent, ctx))
+    .map((w) => w.message.replace(/\{([^}]+)\}/g, (_, ref: string) => String(resolve(ref, answers, parent, ctx) ?? '')));
+}
+
 function today() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -159,10 +229,10 @@ function today() {
 export type FieldError = { key: string; params?: Record<string, string | number>; text?: string };
 
 /** Checks the phone can make; the server re-checks everything. Hidden fields are skipped. */
-export function validate(fields: FieldDef[], answers: Answers, parent: Answers): Record<string, FieldError> {
+export function validate(fields: FieldDef[], answers: Answers, parent: Answers, ctx: FormContext = NONE): Record<string, FieldError> {
   const errors: Record<string, FieldError> = {};
   for (const field of fields) {
-    if (!isShown(field, answers, parent)) continue;
+    if (!isShown(field, answers, parent, ctx)) continue;
     const value = answers[field.name];
     if (isEmpty(value)) {
       if (field.required) errors[field.name] = { key: 'forms.errors.required' };
@@ -194,13 +264,30 @@ export function validate(fields: FieldDef[], answers: Answers, parent: Answers):
     }
     // Not before another answer, e.g. the planned end of works after their start (server: min_field).
     const other = v.min_field !== undefined ? String(v.min_field) : null;
-    if (other && !errors[field.name] && !isEmpty(answers[other])) {
-      const floor = answers[other];
+    const floor = other ? resolve(other, answers, parent, ctx) : undefined;
+    if (other && !errors[field.name] && !isEmpty(floor)) {
       const tooLow =
         field.kind === 'date' ? String(value) < String(floor) : Number(value) < Number(floor);
       if (tooLow) {
-        const label = fields.find((f) => f.name === other)?.label ?? other;
+        const label = (v.min_field_label as string | undefined) ?? fields.find((f) => f.name === other)?.label ?? other;
         errors[field.name] = { key: 'forms.errors.notBefore', params: { label } };
+      }
+    }
+    // Only the choices that fit an earlier answer (choices_by), and an exclusive "none" alone.
+    if ((field.kind === 'select' || field.kind === 'multi') && !errors[field.name]) {
+      const allowed = choicesOf(field, answers, parent, ctx);
+      const chosen = Array.isArray(value) ? value.map(String) : [String(value)];
+      if (chosen.some((c) => !allowed.includes(c))) errors[field.name] = { key: 'forms.errors.notAChoice' };
+      else if (v.exclusive !== undefined && chosen.includes(String(v.exclusive)) && chosen.length > 1) {
+        errors[field.name] = { key: 'forms.errors.exclusive', params: { choice: String(v.exclusive) } };
+      }
+    }
+    // With another number, at least a minimum, e.g. men + women beneficiaries > 0 (server: total_with).
+    const partner = v.total_with !== undefined ? String(v.total_with) : null;
+    if (partner && v.total_min !== undefined && !errors[field.name] && !isEmpty(answers[partner])) {
+      if (Number(value) + Number(answers[partner]) < Number(v.total_min)) {
+        const label = fields.find((f) => f.name === partner)?.label ?? partner;
+        errors[field.name] = { key: 'forms.errors.total', params: { label, min: String(v.total_min) } };
       }
     }
     // Not more than another answer, e.g. the women among the workers present (server: max_field).
@@ -214,10 +301,10 @@ export function validate(fields: FieldDef[], answers: Answers, parent: Answers):
 }
 
 /** Drop answers for fields hidden by a condition (the server does the same). */
-export function visibleAnswers(fields: FieldDef[], answers: Answers, parent: Answers): Answers {
+export function visibleAnswers(fields: FieldDef[], answers: Answers, parent: Answers, ctx: FormContext = NONE): Answers {
   const out: Answers = {};
   for (const field of fields) {
-    if (isShown(field, answers, parent) && !isEmpty(answers[field.name])) out[field.name] = answers[field.name];
+    if (isShown(field, answers, parent, ctx) && !isEmpty(answers[field.name])) out[field.name] = answers[field.name];
   }
   return out;
 }

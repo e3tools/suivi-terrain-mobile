@@ -494,6 +494,7 @@ export const en: Dictionary = {
     locating: 'Finding your location…',
     locationFailed: 'Location not found. Try again in the open.',
     accuracy: 'accuracy ± {{m}} m',
+    autoFilled: 'Filled in automatically',
     zoneUrban: 'Urban area · check-in radius {{radius}} m',
     zoneRural: 'Rural area · check-in radius {{radius}} m',
     noOptions: 'No records available. Sync and try again.',
@@ -514,6 +515,9 @@ export const en: Dictionary = {
       dateMax: 'Not after {{date}}',
       notBefore: 'Not before “{{label}}”',
       notAbove: 'Not more than “{{label}}”',
+      notAChoice: 'This choice no longer fits the earlier answers: choose again',
+      exclusive: '“{{choice}}” cannot be ticked with other answers',
+      total: 'Together with “{{label}}”, at least {{min}}',
     },
     attention: {
       title: 'Entries to review',

@@ -11,7 +11,28 @@ export type FieldProperty = {
   validators?: Record<string, string | number | undefined>;
 };
 
-export type Condition = { field: string; operator?: string; value?: string; is_parent_form?: boolean; logic?: 'AND' | 'OR' };
+/**
+ * A display condition. `field` (and `ref`) may name `previous:<field>`, `unit:<attribute>` or
+ * `record:<field>` (see context.ts). `ref` compares with another answer instead of `value`
+ * (expected = ref_offset + ref_scale × answer).
+ */
+export type Condition = {
+  field: string;
+  operator?: string;
+  value?: string;
+  is_parent_form?: boolean;
+  logic?: 'AND' | 'OR';
+  ref?: string;
+  ref_scale?: number;
+  ref_offset?: number;
+};
+
+/** First rule that holds gives the answer (`value`, or `from` a reference); none: the agent answers. */
+export type AutoRule = { conditions?: Condition[]; value?: unknown; from?: string };
+/** First rule that holds limits the choices. */
+export type ChoicesRule = { conditions?: Condition[]; choices: string[] };
+/** Shown under the field when its conditions hold; never blocks. `{ref}` in the text is replaced. */
+export type Warning = { conditions?: Condition[]; message: string };
 
 export type FieldOptions = {
   label?: string;
@@ -19,6 +40,9 @@ export type FieldOptions = {
   order?: number;
   placeholder?: string;
   dependencies?: { conditions?: Condition[] } & Record<string, unknown>;
+  auto?: AutoRule[];
+  choices_by?: ChoicesRule[];
+  warnings?: Warning[];
 };
 
 export type SchemaPage = {
@@ -78,6 +102,9 @@ export type Unit = {
   /** Villages: urban or rural, and the check-in radius it gives (absent on older servers). */
   zone?: 'urban' | 'rural' | null;
   radius_m?: number | null;
+  /** Population by sex, entered in the MIS (absent on older servers, null when unknown). */
+  population_male?: number | null;
+  population_female?: number | null;
 };
 
 export type RemoteRecord = {

@@ -500,6 +500,7 @@ export const es: Dictionary = {
     locating: 'Buscando la ubicación…',
     locationFailed: 'Ubicación no encontrada. Inténtalo al aire libre.',
     accuracy: 'precisión ± {{m}} m',
+    autoFilled: 'Rellenado automáticamente',
     zoneUrban: 'Zona urbana · radio de registro {{radius}} m',
     zoneRural: 'Zona rural · radio de registro {{radius}} m',
     noOptions: 'No hay fichas disponibles. Sincroniza e inténtalo de nuevo.',
@@ -520,6 +521,9 @@ export const es: Dictionary = {
       dateMax: 'No después del {{date}}',
       notBefore: 'No antes de «{{label}}»',
       notAbove: 'No más que «{{label}}»',
+      notAChoice: 'Esta opción ya no corresponde a las respuestas anteriores: elija de nuevo',
+      exclusive: '«{{choice}}» no se puede marcar con otras respuestas',
+      total: 'Junto con «{{label}}», al menos {{min}}',
     },
     attention: {
       title: 'Registros por revisar',

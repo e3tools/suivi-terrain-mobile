@@ -493,6 +493,7 @@ export const fr = {
     locating: 'Recherche de la position…',
     locationFailed: 'Position introuvable. Réessayez à découvert.',
     accuracy: 'précision ± {{m}} m',
+    autoFilled: 'Rempli automatiquement',
     zoneUrban: 'Zone urbaine · rayon de pointage {{radius}} m',
     zoneRural: 'Zone rurale · rayon de pointage {{radius}} m',
     noOptions: 'Aucune fiche disponible. Synchronisez puis réessayez.',
@@ -513,6 +514,9 @@ export const fr = {
       dateMax: 'Pas après le {{date}}',
       notBefore: 'Pas avant « {{label}} »',
       notAbove: 'Pas plus que « {{label}} »',
+      notAChoice: 'Ce choix ne correspond plus aux réponses précédentes : choisissez à nouveau',
+      exclusive: '« {{choice}} » ne peut pas être coché avec d’autres réponses',
+      total: 'Avec « {{label}} », au moins {{min}}',
     },
     attention: {
       title: 'Saisies à revoir',

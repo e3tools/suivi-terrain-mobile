@@ -10,7 +10,17 @@ import { Button, Choice, Txt } from '@/components/ui';
 import { intlLocale, t } from '@/i18n';
 import { accessToken, attachmentUrl } from '@/lib/api';
 import { requestFormPhoto } from '@/lib/forms/capture';
-import { formatLocation, isShown, parseLocation, type FieldDef, type FieldError } from '@/lib/forms/schema';
+import type { FormContext } from '@/lib/forms/context';
+import {
+  autoValue,
+  choicesOf,
+  formatLocation,
+  isShown,
+  parseLocation,
+  warningsOf,
+  type FieldDef,
+  type FieldError,
+} from '@/lib/forms/schema';
 import type { Catalog } from '@/lib/forms/store';
 import type { Answers, RemoteAttachment } from '@/lib/forms/types';
 import { getFix } from '@/lib/location';
@@ -21,6 +31,8 @@ export type RendererProps = {
   answers: Answers;
   onChange: (name: string, value: unknown) => void;
   parent: Answers;
+  /** Earlier visits and the record's village (follow-ups only). */
+  ctx?: FormContext;
   errors: Record<string, FieldError>;
   /** Photos taken on this phone, by field (not sent yet). */
   localPhotos: Record<string, string>;
@@ -35,7 +47,7 @@ export function FormRenderer(props: RendererProps) {
   return (
     <View style={{ gap: space.xl }}>
       {props.fields
-        .filter((field) => isShown(field, props.answers, props.parent))
+        .filter((field) => isShown(field, props.answers, props.parent, props.ctx))
         .map((field) => (
           <FieldBlock key={field.name} field={field} {...props} />
         ))}
@@ -45,6 +57,10 @@ export function FormRenderer(props: RendererProps) {
 
 function FieldBlock({ field, answers, onChange, errors, readOnly, ...rest }: RendererProps & { field: FieldDef }) {
   const error = errors[field.name];
+  // An answer worked out by the form (server sets the same): shown, not editable.
+  const auto = autoValue(field, answers, rest.parent, rest.ctx) !== undefined;
+  const warnings = warningsOf(field, answers, rest.parent, rest.ctx);
+  const choices = choicesOf(field, answers, rest.parent, rest.ctx);
   return (
     <View style={{ gap: space.sm }} accessibilityLabel={field.label}>
       <Txt style={styles.label}>
@@ -52,9 +68,30 @@ function FieldBlock({ field, answers, onChange, errors, readOnly, ...rest }: Ren
         {field.required ? <Text style={styles.required}> *</Text> : null}
       </Txt>
       {field.help ? <Txt variant="small">{field.help}</Txt> : null}
-      <View pointerEvents={readOnly ? 'none' : 'auto'} style={readOnly && { opacity: 0.8 }}>
-        <Widget field={field} value={answers[field.name]} set={(v) => onChange(field.name, v)} answers={answers} onChange={onChange} errors={errors} {...rest} />
-      </View>
+      {auto ? (
+        <View style={[styles.input, styles.autoValue]}>
+          <Txt style={{ flex: 1 }}>{Array.isArray(answers[field.name]) ? (answers[field.name] as unknown[]).join(', ') : String(answers[field.name])}</Txt>
+          <Txt variant="small">{t('forms.autoFilled')}</Txt>
+        </View>
+      ) : (
+        <View pointerEvents={readOnly ? 'none' : 'auto'} style={readOnly && { opacity: 0.8 }}>
+          <Widget
+            field={choices === field.choices ? field : { ...field, choices }}
+            value={answers[field.name]}
+            set={(v) => onChange(field.name, v)}
+            answers={answers}
+            onChange={onChange}
+            errors={errors}
+            {...rest}
+          />
+        </View>
+      )}
+      {warnings.map((warning) => (
+        <View key={warning} style={styles.errorRow}>
+          <Icon name="alert" size={16} color={colors.warn} />
+          <Txt style={styles.warning}>{warning}</Txt>
+        </View>
+      ))}
       {error ? (
         <View style={styles.errorRow}>
           <Icon name="alert" size={16} color={colors.bad} />
@@ -371,6 +408,8 @@ const styles = StyleSheet.create({
   pickerButton: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   error: { color: colors.bad, fontSize: 14 },
+  warning: { flex: 1, color: colors.warn, fontSize: 14 },
+  autoValue: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.muted },
   checkRow: {
     flexDirection: 'row',
     alignItems: 'center',

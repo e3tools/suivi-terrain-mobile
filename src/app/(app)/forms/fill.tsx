@@ -6,8 +6,9 @@ import { FormRenderer } from '@/components/forms/form-renderer';
 import { Banner, Button, Centered, Header, Screen, Txt } from '@/components/ui';
 import { t } from '@/i18n';
 import { takeFormPhoto } from '@/lib/forms/capture';
+import { contextFor, NO_CONTEXT } from '@/lib/forms/context';
 import { localPhotosOf, parentAnswers, recordLabel, remotePhotosOf } from '@/lib/forms/queries';
-import { ATTACHMENT, fieldsOf, validate, visibleAnswers, type FieldError } from '@/lib/forms/schema';
+import { ATTACHMENT, fieldsOf, validate, visibleAnswers, withAuto, type FieldError } from '@/lib/forms/schema';
 import { getState, saveRecord, saveResponse, useForms } from '@/lib/forms/store';
 import { checkInAtRecordSite } from '@/lib/forms/site-check-in';
 import { syncNow } from '@/lib/forms/sync';
@@ -88,16 +89,20 @@ function FillForm() {
 
   const fields = fieldsOf(template.schema);
   const parent = isRecord ? {} : parentAnswers(templateId, recordKey, s);
+  // Earlier visits and the village, for questions that depend on them (context.ts).
+  const ctx = isRecord ? NO_CONTEXT : contextFor(recordKey, existing?.key, s);
+  // Answers worked out from the context (e.g. beneficiaries from the village's population).
+  const effective = withAuto(fields, answers, parent, ctx);
   const canFill = 'can_create' in template ? template.can_create : template.can_fill;
   const record = recordKey ? s.records[recordKey] : undefined;
 
   async function save() {
-    const found = validate(fields, answers, parent);
+    const found = validate(fields, effective, parent, ctx);
     setErrors(found);
     if (Object.keys(found).length) return;
     setSaving(true);
     try {
-      const clean = visibleAnswers(fields, answers, parent);
+      const clean = visibleAnswers(fields, effective, parent, ctx);
       const files = Object.entries(photos).map(([field_name, uri]) => ({ field_name, uri }));
       if (isRecord) {
         const key = await saveRecord({
@@ -148,7 +153,8 @@ function FillForm() {
       {hasErrors ? <Banner toneName="bad" icon="alert" body={t('forms.fixErrors')} /> : null}
       <FormRenderer
         fields={fields}
-        answers={answers}
+        answers={effective}
+        ctx={ctx}
         onChange={(name, value) => {
           setAnswers((a) => ({ ...a, [name]: value }));
           if (errors[name]) setErrors(({ [name]: _removed, ...rest }) => rest);
